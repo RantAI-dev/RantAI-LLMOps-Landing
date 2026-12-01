@@ -1,170 +1,311 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 /*
- * Design tokens carried over from the RantAI Agents landing so the three product
- * sites read as one family. Applied via `theme-home` on the landing root wrapper:
- * the page is a public marketing surface and stays light regardless of system
- * theme, exactly like Agents and Claw.
+ * RantAI LLMOps landing.
+ *
+ * Palette (owner, 1 Dec 2026: each product has its own signature colour;
+ * the main button is navy on every site). LLMOps: indigo accent on a slightly
+ * violet grey. The accent is for highlights and illustration only (the run
+ * rail, active states, charts), never for long text. Everything is a
+ * variable here, so the accent can be swapped in one place.
+ *
+ * The console mocks keep the real app's own look (its warm off-white,
+ * monochrome tokens and Poppins, from RantAI-LLMOps src/styles/design-tokens.css):
+ * they are the product, shown as it is.
  */
-.theme-home {
-  --background: #ffffff;
-  --foreground: #090b0c;
-  --card: #ffffff;
-  --card-foreground: #090b0c;
-  --popover: #ffffff;
-  --popover-foreground: #090b0c;
-  --primary: #0069a8;
-  --primary-foreground: #f0f9ff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f1f3f3;
-  --muted-foreground: #67787c;
-  --accent: #f1f3f3;
-  --accent-foreground: #161b1d;
-  --destructive: #e7000b;
-  --border: #e3e7e8;
-  --input: #e3e7e8;
-  --ring: #9ca8ab;
-  --radius: 0.45rem;
-  --chart-1: #74d4ff;
-  --chart-2: #00a6f4;
-  --chart-3: #0084d1;
-  --chart-4: #0069a8;
-  --chart-5: #00598a;
-  --brand-1: #5cb6f9;
-  --brand-2: #050a30;
-  --sidebar: #f9fbfb;
 
-  /* Status colours, new in the redesign. Used by the eval note and score chips. */
-  --success: #1a8f4c;
-  --success-surface: #e8f6ee;
-  --warning: #8a5a00;
-  --warning-surface: #fff6e0;
-
-  /* Primary tints: chip fills and highlighted table cells sit on these. */
-  --primary-tint: #e6f2fa;
-  --primary-tint-surface: #f5fafd;
-
-  /* Body copy inside the product mock is a touch softer than the page. */
-  --mock-ink: #3c4a4d;
-
-  /* Code window */
-  --code-bg: #0b1220;
-  --code-border: #1c2638;
-  --code-ink: #e6edf3;
-  --code-keyword: #74d4ff;
-  --code-string: #ffd89b;
-  --code-comment: #6b7a90;
-
-  /* Text on the navy CTA block */
-  --on-navy: #c3cbe0;
-  --on-navy-meta: #a3aec8;
-}
-
+/* `inline`: next/font sets the font variables on <html>. */
 @theme inline {
-  /* Set by next/font in layout.tsx; the literal stacks are the fallback. */
-  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --font-mock: var(--font-poppins), var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
-
-  --color-success: var(--success);
-  --color-success-surface: var(--success-surface);
-  --color-warning: var(--warning);
-  --color-warning-surface: var(--warning-surface);
-  --color-primary-tint: var(--primary-tint);
-  --color-primary-tint-surface: var(--primary-tint-surface);
-  --color-mock-ink: var(--mock-ink);
-  --color-code-bg: var(--code-bg);
-  --color-code-border: var(--code-border);
-  --color-code-ink: var(--code-ink);
-  --color-on-navy: var(--on-navy);
-  --color-on-navy-meta: var(--on-navy-meta);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-brand-1: var(--brand-1);
-  --color-brand-2: var(--brand-2);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-app: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #090b0c;
-  --border: #e3e7e8;
-  --radius: 0.45rem;
+@theme {
+  /* Neutrals: a slightly violet grey */
+  --color-page: #fbfaff; /* the page */
+  --color-card: #f4f2fb; /* cards and panels */
+  --color-card-2: #ebe8f5; /* a raised element inside a card, hover */
+  --color-line: #d9d5e8; /* hairlines, empty bars */
+  --color-faint: #9a95ad; /* decoration only, not text */
+  --color-muted: #625d78; /* secondary text: 5.9:1 on the page */
+  --color-fg-soft: #2f2b42;
+  --color-fg: #0d0b18; /* text */
+
+  /* The main button, on every RantAI site */
+  --color-navy: #050a30;
+  --color-navy-2: #1b2152;
+
+  /* LLMOps signature: indigo */
+  --color-accent: #5b3fd1; /* rail, active marks, chart fills */
+  --color-accent-pale: #efeafd; /* active fills */
+  --color-accent-ink: #3a2896; /* accent text and links: 9.6:1 on the page */
+
+  /* Status */
+  --color-ok: #0c7d4d;
+  --color-ok-pale: #e3f3ea;
+  --color-wait: #9a5200;
+  --color-wait-pale: #fdf1e2;
+  --color-err: #c42b1c;
+  --color-err-pale: #fcecea;
+  --color-info: #1558b0;
+  --color-info-pale: #e8f0fb;
+
+  /* Radius: inputs 8, app windows 10, cards 16, large panels 24, buttons pill */
+  --radius-input: 8px;
+  --radius-window: 10px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
-  border-color: var(--color-border);
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: rgb(91 63 209 / 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  /* In-page anchors land below the sticky bar. */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+/* The real app's tokens (light), for the console mocks. */
+.app-ui {
+  --a-bg: #f9f8f5;
+  --a-card: #ffffff;
+  --a-ink: #0b0b0b;
+  --a-soft: #555555;
+  --a-faint: #767676;
+  --a-surface: #f5f4f1;
+  --a-surface-2: #ebe9e4;
+  --a-line: #e2dfd9;
+  --a-side: #fafafa;
+  --a-ok: #15803d;
+  --a-ok-pale: #ecfdf3;
+  --a-warn: #b45309;
+  --a-err: #dc2626;
+  --a-err-pale: #fef2f2;
+  --a-info: #2563eb;
+  --a-info-pale: #eff6ff;
+  font-family: var(--font-app);
+  color: var(--a-ink);
+  background: var(--a-bg);
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  -webkit-font-smoothing: antialiased;
+/* The navbar's colours by role (top-bar.tsx): rantai.dev's foreground,
+   background, muted, border and solid pill, in LLMOps's palette. */
+.ll-bar-colors {
+  --bar-fg: var(--color-fg);
+  --bar-bg: var(--color-page);
+  --bar-muted: var(--color-card);
+  --bar-border: rgb(13 11 24 / 0.1);
+  --bar-cta: var(--color-navy);
+  --bar-cta-fg: #fff;
+  --bar-cta-hover: var(--color-navy-2);
 }
 
-/* Radix Accordion needs explicit keyframes; it exposes the measured height as
-   --radix-accordion-content-height at runtime. */
-@keyframes accordion-down {
-  from { height: 0; }
-  to { height: var(--radix-accordion-content-height); }
+/* The phone menu sheet: rantai.dev's Radix sheet (fade + 2.5rem slide from
+   the right, 200 ms ease-in-out, both ways; overlay black/10 with a 4 px
+   blur, 100 ms) on a native <dialog>. */
+.fam-sheet {
+  display: none;
 }
-@keyframes accordion-up {
-  from { height: var(--radix-accordion-content-height); }
-  to { height: 0; }
+.fam-sheet[open] {
+  display: flex;
+  animation: fam-sheet-in 200ms ease-in-out;
 }
-.animate-accordion-down { animation: accordion-down 220ms cubic-bezier(0.21, 0.47, 0.32, 0.98); }
-.animate-accordion-up { animation: accordion-up 200ms cubic-bezier(0.21, 0.47, 0.32, 0.98); }
+.fam-sheet[data-closing] {
+  animation: fam-sheet-out 200ms ease-in-out forwards;
+}
+.fam-sheet::backdrop {
+  background: rgb(0 0 0 / 0.1);
+  animation: fam-fade-in 100ms ease-in-out;
+}
+@supports (backdrop-filter: blur(4px)) {
+  .fam-sheet::backdrop {
+    backdrop-filter: blur(4px);
+  }
+}
+.fam-sheet[data-closing]::backdrop {
+  animation: fam-fade-out 100ms ease-in-out forwards;
+}
+@keyframes fam-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes fam-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes fam-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fam-fade-out {
+  to {
+    opacity: 0;
+  }
+}
 
-/* The RUNNING pill's pulse in the hero mock. */
-@keyframes mock-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
+/* A console screen or panel arriving. */
+@keyframes ll-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
-.animate-mock-blink { animation: mock-blink 1.2s ease-in-out infinite; }
+.ll-in {
+  animation: ll-in 450ms var(--ease-out-soft) both;
+}
 
-@keyframes caret-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+/* The active step's ring. */
+@keyframes ll-ping {
+  0% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
 }
-.animate-caret-blink { animation: caret-blink 1s steps(1) infinite; }
+.ll-ping {
+  animation: ll-ping 1.8s var(--ease-out-soft) infinite;
+}
+
+/* A thin current running along a connector. */
+@keyframes ll-flow {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.ll-flow {
+  background-image: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  background-size: 200% 100%;
+  animation: ll-flow 1.6s linear infinite;
+}
+
+/* A speech waveform, breathing. */
+@keyframes ll-wave {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.ll-wave {
+  animation: ll-wave 1.1s ease-in-out infinite alternate;
+}
+
+/* A row that was just added. */
+@keyframes ll-new-row {
+  0% {
+    background: var(--a-info-pale);
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    background: transparent;
+  }
+}
+.ll-new-row {
+  animation: ll-new-row 1.2s var(--ease-out-soft) both;
+}
+
+/* FAQ disclosure */
+.ll-faq summary::-webkit-details-marker {
+  display: none;
+}
+.ll-faq summary {
+  list-style: none;
+}
+.ll-faq[open] .ll-faq-icon {
+  transform: rotate(45deg);
+}
+@supports (interpolate-size: allow-keywords) {
+  .ll-faq {
+    interpolate-size: allow-keywords;
+  }
+  .ll-faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 280ms allow-discrete;
+  }
+  .ll-faq[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* Footer reveal (footer-motion.tsx). Only pieces the script has armed (below the fold) hide. */
+footer [data-reveal] {
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+footer [data-reveal="letter"] {
+  transition-duration: 1100ms;
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+footer [data-reveal][data-armed]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+}
+footer [data-reveal="letter"][data-armed]:not([data-shown]) {
+  transform: translateY(45%);
+  filter: none;
+}
+@media (max-width: 767px) {
+  footer [data-reveal][data-armed]:not([data-shown]) {
+    filter: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  footer [data-reveal][data-armed]:not([data-shown]) {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }

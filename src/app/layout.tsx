@@ -1,80 +1,54 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
-import { Hanken_Grotesk, JetBrains_Mono, Poppins } from "next/font/google"
+import { Geist, Geist_Mono, Poppins } from "next/font/google"
 
-import { brand } from "@/lib/branding"
 import "./globals.css"
 
-const hanken = Hanken_Grotesk({
+// Geist, as on rantai.dev, so the family reads as one.
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hanken",
+  variable: "--font-geist",
   display: "swap",
 })
 
-const jetbrains = JetBrains_Mono({
+// Code and terminals only, so it is not preloaded ahead of the hero's text.
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+  weight: ["400"],
+  variable: "--font-geist-mono",
   display: "swap",
+  preload: false,
 })
 
-// Only used inside the product mock, so it matches the real app at
-// demo.llmops.rantai.dev rather than the landing's own type.
+// Only inside the console mocks: the real LLMOps app is set in Poppins.
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-poppins",
   display: "swap",
+  preload: false,
 })
+
+const title = "RantAI LLMOps: fine-tune, evaluate and serve open models"
+const description =
+  "Fine-tune open models on your data, check them against their base model, and serve them to your apps, from one console on your own GPU server."
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://llmops.rantai.dev"),
-  title: {
-    default: `${brand.productName} — Self-hosted LLM fine-tuning and serving`,
-    template: `%s — ${brand.productName}`,
-  },
-  description:
-    `${brand.productName} takes a model from dataset to live endpoint on hardware you control: ` +
-    "fine-tune through the UI, evaluate against your own test set, then serve it over an " +
-    "OpenAI-compatible API. Your data never leaves your infrastructure.",
-  keywords: [
-    "LLMOps",
-    "fine-tuning",
-    "LoRA",
-    "self-hosted AI",
-    "on-premise LLM",
-    "vLLM",
-    "model serving",
-    "RantAI",
-  ],
-  openGraph: {
-    title: `${brand.productName} — Self-hosted LLM fine-tuning and serving`,
-    description: brand.tagline,
-    url: "https://llmops.rantai.dev",
-    siteName: brand.productName,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${brand.productName} — Self-hosted LLM fine-tuning and serving`,
-    description: brand.tagline,
-  },
-  icons: {
-    icon: [
-      { url: "/logo/rantai-mark.svg", type: "image/svg+xml" },
-      { url: "/logo.png", type: "image/png" },
-    ],
-    apple: "/logo.png",
-  },
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", siteName: "RantAI LLMOps", title, description },
+  twitter: { card: "summary", title, description },
+}
+
+export const viewport: Viewport = {
+  themeColor: "#fbfaff",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${hanken.variable} ${jetbrains.variable} ${poppins.variable}`}
-    >
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${poppins.variable}`}>
       <body>{children}</body>
     </html>
   )
