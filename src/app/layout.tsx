@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
+import Script from "next/script"
 import { Hanken_Grotesk, JetBrains_Mono, Poppins } from "next/font/google"
 
 import { brand } from "@/lib/branding"
@@ -75,7 +76,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${hanken.variable} ${jetbrains.variable} ${poppins.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script
+          src="https://www.rantai.dev/a.js"
+          data-site="llmops"
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   )
 }
