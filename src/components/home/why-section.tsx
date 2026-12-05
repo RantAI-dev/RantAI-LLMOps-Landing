@@ -21,10 +21,10 @@ type Row = { label: string; hosted: Cell; own: Cell; chart?: boolean }
 
 const COPY: Record<Lang, { title: string; lede: string; mobileLede: string; hosted: [string, string]; own: string; ownShort: string; rows: Row[]; chart: [string, string] }> = {
   en: {
-    title: "Why not just use ChatGPT?",
-    lede: "A hosted chatbot is fine for general questions. Your business data is a different matter.",
+    title: "Why not a cloud AI service?",
+    lede: "A cloud AI service is fine for general questions. Your business data is a different matter.",
     mobileLede: "Fine for general questions. Your business data is different.",
-    hosted: ["Hosted chatbot", "ChatGPT and others"],
+    hosted: ["Cloud AI service", "ChatGPT, Gemini and the like"],
     own: "Your own model with LLMOps",
     ownShort: "With LLMOps",
     chart: ["Per message", "Your server"],
@@ -48,10 +48,10 @@ const COPY: Record<Lang, { title: string; lede: string; mobileLede: string; host
     ],
   },
   id: {
-    title: "Kenapa tidak pakai ChatGPT saja?",
-    lede: "Chatbot online cocok untuk pertanyaan umum. Untuk data bisnis Anda, lain ceritanya.",
+    title: "Kenapa tidak pakai AI di cloud?",
+    lede: "Layanan AI di cloud cocok untuk pertanyaan umum. Untuk data bisnis Anda, lain ceritanya.",
     mobileLede: "Cocok untuk hal umum. Data bisnis Anda lain cerita.",
-    hosted: ["Chatbot online", "ChatGPT dan sejenisnya"],
+    hosted: ["Layanan AI di cloud", "ChatGPT, Gemini, dan sejenisnya"],
     own: "Model Anda sendiri dengan LLMOps",
     ownShort: "Dengan LLMOps",
     chart: ["Per pesan", "Server Anda"],
