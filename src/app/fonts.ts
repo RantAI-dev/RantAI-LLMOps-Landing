@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Poppins } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 
 // Geist, as on rantai.dev, so the family reads as one.
 const geist = Geist({
@@ -16,13 +16,4 @@ const geistMono = Geist_Mono({
   preload: false,
 })
 
-// Only inside the console mocks: the real LLMOps app is set in Poppins.
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-poppins",
-  display: "swap",
-  preload: false,
-})
-
-export const fontVariables = `${geist.variable} ${geistMono.variable} ${poppins.variable}`
+export const fontVariables = `${geist.variable} ${geistMono.variable}`

@@ -3,7 +3,7 @@
  *
  * Every product claim on the page is traced to the product repository
  * (RantAI-dev/RantAI-LLMOps: README, src/lib/feature-status.ts and the
- * trainers). Sample data in the console mocks is neutral and made up: no
+ * trainers). Sample data in the mocks is neutral and made up: no
  * client names, no real scores.
  */
 

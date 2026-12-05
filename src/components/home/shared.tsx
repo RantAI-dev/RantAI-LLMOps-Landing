@@ -1,30 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import {
-  Activity,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Boxes,
-  Brain,
-  BrainCog,
-  Columns2,
-  Compass,
-  Database,
-  FlaskConical,
-  House,
-  ListTodo,
-  MessageSquareMore,
-  NotebookPen,
-  Radio,
-  RotateCw,
-  ScrollText,
-  Settings,
-  Sparkles,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -137,184 +114,90 @@ export function useReducedMotion() {
 }
 
 /**
- * Google Chrome on macOS (light): the tab strip with the traffic lights, then
- * the toolbar with the address bar. The LLMOps console is a web app, so it is
- * always shown in a browser window (DESIGN.md §2), with Sequoia's 10 px corners.
+ * The question chips above a looping demo (hero and example). The active one
+ * is lit, and its bottom line fills while the demo holds before moving on:
+ * the caller drives each line through `bars`.
  */
-export function ChromeWindow({ title, path, children, className }: { title: string; path: string; children: React.ReactNode; className?: string }) {
+export function Picks({
+  label,
+  items,
+  active,
+  onPick,
+  bars,
+  className,
+}: {
+  label: string
+  items: string[]
+  active: number
+  onPick: (i: number) => void
+  bars: React.RefObject<(HTMLSpanElement | null)[]>
+  className?: string
+}) {
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-window bg-white shadow-[0_0_0_1px_rgb(13_11_24/0.08),0_28px_64px_-24px_rgb(40_28_100/0.28),0_2px_6px_rgb(13_11_24/0.05)]",
-        className
-      )}
-    >
-      <div aria-hidden="true" className="flex h-10 shrink-0 items-end gap-2 bg-[#dfe1e5] pl-3">
-        <span className="mb-[14px] flex items-center gap-2 self-end">
-          <span className="size-3 rounded-full bg-[#ff5f57]" />
-          <span className="size-3 rounded-full bg-[#febc2e]" />
-          <span className="size-3 rounded-full bg-[#28c840]" />
-        </span>
-        <span className="ml-3 flex h-8 max-w-[240px] min-w-0 items-center gap-2 rounded-t-[10px] bg-white px-3 text-[12px] font-medium text-[#2b2f36]">
-          <LlmopsMark className="h-3.5 w-auto shrink-0 text-navy" />
-          <span className="truncate">{title}</span>
-        </span>
-      </div>
-      <div aria-hidden="true" className="flex h-9 shrink-0 items-center gap-3 border-b border-[#e6e8eb] bg-white px-3 text-[#80868b]">
-        <ArrowLeft className="size-3.5" />
-        <ArrowRight className="size-3.5 opacity-40" />
-        <RotateCw className="size-3.5" />
-        <span className="flex h-[26px] min-w-0 flex-1 items-center rounded-full bg-[#f1f3f4] px-3 text-[12.5px] text-[#3c4043]">
-          llmops.internal<span className="text-[#80868b]">/{path}</span>
-        </span>
-      </div>
-      {children}
+    <div role="group" aria-label={label} className={cn("flex gap-1.5", className)}>
+      {items.map((x, i) => (
+        <button
+          key={x}
+          type="button"
+          aria-pressed={i === active}
+          onClick={() => onPick(i)}
+          className={cn(
+            "relative h-9 overflow-hidden rounded-full px-4 text-[14px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-out-soft active:scale-[0.96] max-lg:flex-1 max-lg:px-1.5 max-lg:text-[13.5px]",
+            i === active ? "bg-accent-pale text-accent-ink" : "bg-fg/5 text-fg-soft hover:bg-fg/9"
+          )}
+        >
+          {x}
+          <span
+            ref={(el) => {
+              bars.current[i] = el
+            }}
+            aria-hidden="true"
+            className={cn("absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent/50", i !== active && "opacity-0")}
+          />
+        </button>
+      ))}
     </div>
   )
 }
-
-const NAV: [string, LucideIcon][] = [
-  ["Dashboard", House],
-  ["Traces", Activity],
-  ["Tasks", ListTodo],
-  ["Interact", MessageSquareMore],
-  ["Semantic Duo", Brain],
-  ["Fine-tune", Sparkles],
-  ["Evals", FlaskConical],
-  ["Generations", Columns2],
-  ["Prompts", ScrollText],
-  ["Workflows", Workflow],
-  ["Deployments", Radio],
-  ["Notes", NotebookPen],
-]
-const WORKSPACE: [string, LucideIcon][] = [
-  ["Hub", Compass],
-  ["Model Registry", Boxes],
-  ["Dataset", Database],
-  ["Compute", BrainCog],
-]
 
 /**
- * The LLMOps console as it is: the sidebar of RantAI-LLMOps
- * `src/components/layout/app-shell.tsx` (same menus, same icons, same order)
- * and the page area, in the app's own colours and Poppins.
+ * A wait that can be paused: `onDone` fires after `ms` of time spent while
+ * `running`, and `bar` (if any) fills along. A new `token` starts it over.
  */
-export function Console({ active, children }: { active: string; children: React.ReactNode }) {
-  const item = ([label, Icon]: [string, LucideIcon]) => (
-    <span
-      key={label}
-      className={cn(
-        "flex h-7 items-center gap-2.5 rounded-[7px] px-2 text-[12.5px] whitespace-nowrap text-(--a-soft)",
-        label === active && "bg-(--a-surface-2) font-medium text-(--a-ink)"
-      )}
-    >
-      <Icon className="size-3.5 shrink-0" strokeWidth={1.8} />
-      {label}
-    </span>
-  )
-  return (
-    <div className="app-ui flex min-h-0 flex-1 text-[13px] leading-[1.45]">
-      <div aria-hidden="true" className="flex w-[184px] shrink-0 flex-col gap-0.5 overflow-hidden border-r border-(--a-line) bg-(--a-side) px-2 py-3 max-xl:hidden">
-        <span className="flex items-center gap-2 px-2 pt-1 pb-3 text-[13px] font-semibold whitespace-nowrap">
-          <LlmopsMark className="h-4 w-auto text-navy" />
-          RantAI LLMOps
-        </span>
-        {NAV.map(item)}
-        <span className="px-2 pt-2.5 pb-1 text-[10.5px] text-(--a-faint)">Workspace</span>
-        {WORKSPACE.map(item)}
-        <span className="mt-auto">{item(["Settings", Settings])}</span>
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden px-5 py-[18px]">{children}</div>
-    </div>
-  )
-}
-
-/* Small pieces of the app's UI (shadcn new-york, as the app styles them). */
-
-export function AppTitle({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-[17px] font-semibold tracking-[-0.01em]">{title}</p>
-        {sub && <p className="mt-0.5 truncate text-[12px] text-(--a-soft)">{sub}</p>}
-      </div>
-      {children}
-    </div>
-  )
-}
-
-export function AppCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("rounded-xl border border-(--a-line) bg-(--a-card) p-3.5", className)}>{children}</div>
-}
-
-export function AppBadge({ tone, children }: { tone: "ok" | "info" | "err" | "mute"; children: React.ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10.5px] font-semibold tracking-[0.02em] whitespace-nowrap",
-        tone === "ok" && "bg-(--a-ok-pale) text-(--a-ok)",
-        tone === "info" && "bg-(--a-info-pale) text-(--a-info)",
-        tone === "err" && "bg-(--a-err-pale) text-(--a-err)",
-        tone === "mute" && "bg-(--a-surface-2) text-(--a-soft)"
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
-export function AppButton({ children, outline }: { children: React.ReactNode; outline?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium whitespace-nowrap",
-        outline ? "text-(--a-ink) shadow-[inset_0_0_0_1px_var(--a-line)]" : "bg-(--a-ink) text-(--a-bg)"
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
-export function AppSegment({ items, active }: { items: string[]; active: string }) {
-  return (
-    <span className="inline-flex shrink-0 gap-0.5 rounded-lg bg-(--a-surface-2) p-0.5 text-[12px]">
-      {items.map((i) => (
-        <span key={i} className={cn("rounded-md px-2.5 py-1 whitespace-nowrap text-(--a-soft)", i === active && "bg-(--a-card) font-medium text-(--a-ink) shadow-[0_1px_2px_rgb(0_0_0/0.06)]")}>
-          {i}
-        </span>
-      ))}
-    </span>
-  )
-}
-
-/** A thin progress bar in the app's style. */
-export function AppBar({ value, className }: { value: number; className?: string }) {
-  return (
-    <span className={cn("block h-1.5 overflow-hidden rounded-full bg-(--a-surface-2)", className)}>
-      <span className="block h-full rounded-full bg-(--a-ink) transition-[width] duration-500 ease-out-soft" style={{ width: `${value}%` }} />
-    </span>
-  )
-}
-
-/* ---------- data helpers ---------- */
-
-/** Polyline points for a series in a w×h box. */
-export function points(series: number[], w: number, h: number, min: number, max: number, pad = 4) {
-  const span = max - min || 1
-  return series
-    .map((v, i) => `${(pad + (i / (series.length - 1)) * (w - 2 * pad)).toFixed(1)},${(pad + (1 - (v - min) / span) * (h - 2 * pad)).toFixed(1)}`)
-    .join(" ")
-}
-
-/** A deterministic, plausible LoRA loss curve (sample data). */
-export function lossCurve(n: number, start: number, end: number, noise = 0.06, seed = 7) {
-  let s = seed
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280) - 0.5
-  return Array.from({ length: n }, (_, i) => {
-    const k = i / (n - 1)
-    return end + (start - end) * Math.exp(-4.2 * k) + rnd() * noise * (1 - k * 0.5)
+export function useHold(token: unknown, ms: number, running: boolean, onDone: () => void, bar?: () => HTMLElement | null | undefined) {
+  const left = useRef(ms)
+  const done = useRef(onDone)
+  const getBar = useRef(bar)
+  useEffect(() => {
+    done.current = onDone
+    getBar.current = bar
   })
+  useEffect(() => {
+    left.current = ms
+    const b = getBar.current?.()
+    if (b) b.style.transform = "scaleX(0)"
+  }, [token, ms])
+  useEffect(() => {
+    if (!running || token == null) return
+    const start = performance.now()
+    const b = getBar.current?.()
+    let raf = 0
+    const tick = (now: number) => {
+      const rest = left.current - (now - start)
+      if (b) b.style.transform = `scaleX(${1 - Math.max(0, rest) / ms})`
+      if (rest <= 0) {
+        left.current = 0
+        done.current()
+        return
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      left.current = Math.max(0, left.current - (performance.now() - start))
+    }
+  }, [token, ms, running])
 }
 
 /** Syntax colours for code on the dark code panels (each ≥ 4.5:1 on #0d0b18). */

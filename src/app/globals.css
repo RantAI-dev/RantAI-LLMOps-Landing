@@ -5,20 +5,15 @@
  *
  * Palette (owner, 1 Dec 2026: each product has its own signature colour;
  * the main button is navy on every site). LLMOps: indigo accent on a slightly
- * violet grey. The accent is for highlights and illustration only (the run
- * rail, active states, charts), never for long text. Everything is a
+ * violet grey. The accent is for highlights and illustration only (lit
+ * facts, active states, charts), never for long text. Everything is a
  * variable here, so the accent can be swapped in one place.
- *
- * The console mocks keep the real app's own look (its warm off-white,
- * monochrome tokens and Poppins, from RantAI-LLMOps src/styles/design-tokens.css):
- * they are the product, shown as it is.
  */
 
 /* `inline`: next/font sets the font variables on <html>. */
 @theme inline {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-app: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
@@ -37,7 +32,7 @@
   --color-navy-2: #1b2152;
 
   /* LLMOps signature: indigo */
-  --color-accent: #5b3fd1; /* rail, active marks, chart fills */
+  --color-accent: #5b3fd1; /* lit facts, active marks, chart fills */
   --color-accent-pale: #efeafd; /* active fills */
   --color-accent-ink: #3a2896; /* accent text and links: 9.6:1 on the page */
 
@@ -83,29 +78,6 @@
   [id] {
     scroll-margin-top: 5rem;
   }
-}
-
-/* The real app's tokens (light), for the console mocks. */
-.app-ui {
-  --a-bg: #f9f8f5;
-  --a-card: #ffffff;
-  --a-ink: #0b0b0b;
-  --a-soft: #555555;
-  --a-faint: #767676;
-  --a-surface: #f5f4f1;
-  --a-surface-2: #ebe9e4;
-  --a-line: #e2dfd9;
-  --a-side: #fafafa;
-  --a-ok: #15803d;
-  --a-ok-pale: #ecfdf3;
-  --a-warn: #b45309;
-  --a-err: #dc2626;
-  --a-err-pale: #fef2f2;
-  --a-info: #2563eb;
-  --a-info-pale: #eff6ff;
-  font-family: var(--font-app);
-  color: var(--a-ink);
-  background: var(--a-bg);
 }
 
 /* The navbar's colours by role (top-bar.tsx): rantai.dev's foreground,
@@ -168,7 +140,7 @@
   }
 }
 
-/* A console screen or panel arriving. */
+/* A panel arriving. */
 @keyframes ll-in {
   from {
     opacity: 0;
@@ -177,21 +149,6 @@
 }
 .ll-in {
   animation: ll-in 450ms var(--ease-out-soft) both;
-}
-
-/* The active step's ring. */
-@keyframes ll-ping {
-  0% {
-    opacity: 1;
-    transform: scale(0.85);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.3);
-  }
-}
-.ll-ping {
-  animation: ll-ping 1.8s var(--ease-out-soft) infinite;
 }
 
 /* A thin current running along a connector. */
@@ -239,23 +196,80 @@
   animation: ll-dot 1s ease-in-out infinite;
 }
 
-/* A row that was just added. */
-@keyframes ll-new-row {
-  0% {
-    background: var(--a-info-pale);
-    opacity: 0;
-    transform: translateY(6px);
+/* Layered, so utilities (lg:hidden, …) still win over them. */
+@layer components {
+  /* Pieces that share one grid cell: the cell keeps the tallest, so swapping
+     which one shows never moves the layout. */
+  .ll-stack {
+    display: grid;
   }
-  40% {
+  .ll-stack > * {
+    grid-area: 1 / 1;
+  }
+
+  /* The hero's answer, written in word by word (hero.tsx). */
+  .ll-words .w {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(5px);
+    filter: blur(3px);
+    transition:
+      opacity 220ms var(--ease-out-soft),
+      transform 260ms var(--ease-out-soft),
+      filter 220ms var(--ease-out-soft),
+      text-decoration-color 300ms var(--ease-out-soft);
+  }
+  .ll-words[data-in] .w {
     opacity: 1;
     transform: none;
+    filter: none;
+    transition-delay: calc(var(--i, 0) * 45ms), calc(var(--i, 0) * 45ms), calc(var(--i, 0) * 45ms), 0ms;
   }
-  100% {
-    background: transparent;
+  .ll-words mark {
+    background: none;
+    color: inherit;
+  }
+  /* The general model's wrong detail gets a wavy red line. */
+  .ll-gen mark .w {
+    text-decoration: underline wavy transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+  }
+  .ll-gen[data-marks] mark .w {
+    text-decoration-color: var(--color-err);
+  }
+  /* The taught facts are lit with a sweep. */
+  .ll-yours mark {
+    margin: 0 -3px;
+    padding: 0 3px;
+    border-radius: 6px;
+    background-image: linear-gradient(var(--color-accent-pale), var(--color-accent-pale));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition:
+      background-size 500ms var(--ease-out-soft),
+      color 300ms var(--ease-out-soft);
+  }
+  .ll-yours[data-marks] mark {
+    background-size: 100% 100%;
+    color: var(--color-accent-ink);
   }
 }
-.ll-new-row {
-  animation: ll-new-row 1.2s var(--ease-out-soft) both;
+
+/* A link being drawn from a source row to its fact (example-section.tsx). */
+@keyframes ll-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ll-draw {
+  stroke-dasharray: 1;
+  animation: ll-draw 600ms var(--ease-out-soft) both;
 }
 
 /* FAQ disclosure */

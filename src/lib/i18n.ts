@@ -5,8 +5,8 @@
  * technical terms in English), never translated word for word, and a heading
  * never runs to more lines than its English one.
  *
- * The console mocks stay in English (the app is in English); the sample
- * data inside them is the visitor's own data, so it follows the page.
+ * Sample questions and answers in the mocks are the visitor's own kind of
+ * data, so they follow the page's language.
  */
 export type Lang = "en" | "id"
 

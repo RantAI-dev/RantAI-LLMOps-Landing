@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils"
 import type { Lang } from "@/lib/i18n"
 import { CODE } from "@/components/home/shared"
 import { SectionHead } from "@/components/home/section-head"
-import { BASE_MODEL } from "@/components/home/run-screens"
+
+const BASE_MODEL = "Qwen3-4B-Instruct"
 
 /*
  * Serving (RantAI-LLMOps README "Serving" and the adapter manager): one base
