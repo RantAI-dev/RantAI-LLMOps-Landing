@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail } from "lucide-react"
 
-import { CONTACT_EMAIL, LINKS, RANTAI_PRODUCTS, SOCIAL_LINKS } from "@/lib/site"
+import { CONTACT_EMAIL, LINKS, NAV_ANCHORS, RANTAI_PRODUCTS, SOCIAL_LINKS } from "@/lib/site"
+import type { Lang } from "@/lib/i18n"
 import { LlmopsMark } from "@/components/home/shared"
 import { SocialIcon } from "@/components/home/social-icons"
 import { FooterCta } from "@/components/home/footer-cta"
@@ -20,67 +21,89 @@ type FooterLink = { label: string; href: string; external?: boolean; logo?: Reac
 const linkUnderline =
   "bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 hover:bg-[length:100%_1px] motion-reduce:transition-none"
 
-const columns: { title: string; links: FooterLink[] }[] = [
-  {
-    title: "Product",
-    links: [
-      { label: "Fine-tune", href: "#methods" },
-      { label: "Evals", href: "#evals" },
-      { label: "Serve", href: "#serve" },
-      { label: "FAQ", href: "#faq" },
-    ],
+const COPY = {
+  en: {
+    product: "Product",
+    connect: "Connect",
+    products: "RantAI products",
+    contact: "Contact",
+    thisSite: "This site",
+    blurb: "Train, check and run your own AI models on your own GPU server. Made by RantAI.",
+    top: "RantAI LLMOps, back to the top",
+    nav: "Footer",
   },
-  {
-    title: "Connect",
-    links: [
-      { label: "Contact", href: LINKS.talk },
-      { label: "GitHub", href: LINKS.github, external: true },
-    ],
+  id: {
+    product: "Produk",
+    connect: "Terhubung",
+    products: "Produk RantAI",
+    contact: "Kontak",
+    thisSite: "Situs ini",
+    blurb: "Latih, periksa, dan jalankan model AI Anda sendiri di server GPU Anda. Dibuat oleh RantAI.",
+    top: "RantAI LLMOps, kembali ke atas",
+    nav: "Footer",
   },
-  {
-    title: "RantAI products",
-    links: [
-      ...RANTAI_PRODUCTS.map((p) =>
-        p.href
-          ? {
-              label: p.label,
-              href: p.href,
-              external: true,
-              // eslint-disable-next-line @next/next/no-img-element -- a static SVG mark
-              logo: <img src={p.logo} alt="" width={Math.round(14 * p.ratio)} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
-            }
-          : { label: p.label, href: "#top", current: true, logo: <LlmopsMark className="h-3.5 w-auto max-w-5 shrink-0" /> }
-      ),
-      {
-        label: "rantai.dev",
-        href: LINKS.rantai,
-        external: true,
-        // eslint-disable-next-line @next/next/no-img-element -- a static mark
-        logo: <img src="/logo/rantai.png" alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
-      },
-    ],
-  },
-]
+}
+
+function columns(lang: Lang): { title: string; links: FooterLink[] }[] {
+  const t = COPY[lang]
+  return [
+    {
+      title: t.product,
+      links: NAV_ANCHORS.map((a) => ({ label: a.label[lang], href: a.href })),
+    },
+    {
+      title: t.connect,
+      links: [
+        { label: t.contact, href: LINKS.talk },
+        { label: "GitHub", href: LINKS.github, external: true },
+      ],
+    },
+    {
+      title: t.products,
+      links: [
+        ...RANTAI_PRODUCTS.map((p) =>
+          p.href
+            ? {
+                label: p.label,
+                href: p.href,
+                external: true,
+                // eslint-disable-next-line @next/next/no-img-element -- a static SVG mark
+                logo: <img src={p.logo} alt="" width={Math.round(14 * p.ratio)} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
+              }
+            : { label: p.label, href: "#top", current: true, logo: <LlmopsMark className="h-3.5 w-auto max-w-5 shrink-0" /> }
+        ),
+        {
+          label: "rantai.dev",
+          href: LINKS.rantai,
+          external: true,
+          // eslint-disable-next-line @next/next/no-img-element -- a static mark
+          logo: <img src="/logo/rantai.png" alt="" width={14} height={14} loading="lazy" decoding="async" className="h-3.5 w-auto max-w-5 shrink-0" />,
+        },
+      ],
+    },
+  ]
+}
 
 const socials = [
   ...SOCIAL_LINKS.map((s) => ({ label: s.label, href: s.href, icon: <SocialIcon id={s.id} size={16} />, external: true })),
   { label: `Email ${CONTACT_EMAIL}`, href: LINKS.email, icon: <Mail aria-hidden="true" className="size-[17px]" />, external: false },
 ]
 
-export function SiteFooter() {
+export function SiteFooter({ lang }: { lang: Lang }) {
+  const t = COPY[lang]
   return (
     <footer className="mx-auto mt-28 flex w-full max-w-[1440px] scroll-mt-20 lg:mt-36 flex-col gap-3 px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4">
       <FooterReveal />
-      <FooterCta />
+      <FooterCta lang={lang} />
 
       <div className="relative overflow-hidden px-6 pt-14 sm:px-10 lg:px-16 lg:pt-20">
         <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-20">
           <div data-reveal className="max-w-sm">
-            <a href="#top" aria-label="RantAI LLMOps, back to the top" className="inline-flex items-center gap-2.5 text-fg transition-opacity hover:opacity-75">
+            <a href="#top" aria-label={t.top} className="inline-flex items-center gap-2.5 text-fg transition-opacity hover:opacity-75">
               <LlmopsMark className="h-7 w-auto" />
               <span className="text-[19px] font-semibold tracking-[-0.03em]">RantAI LLMOps</span>
             </a>
-            <p className="mt-4 text-sm leading-relaxed text-muted">Fine-tune, evaluate and serve open models on your own GPU server. Made by RantAI.</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted">{t.blurb}</p>
             <ul className="mt-5 -ml-2 flex items-center gap-1">
               {socials.map((s) => (
                 <li key={s.label}>
@@ -97,8 +120,8 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <nav aria-label="Footer" className="grid gap-y-9 sm:grid-cols-3 sm:gap-x-10 sm:gap-y-10 lg:gap-x-16">
-            {columns.map((column, i) => (
+          <nav aria-label={t.nav} className="grid gap-y-9 sm:grid-cols-3 sm:gap-x-10 sm:gap-y-10 lg:gap-x-16">
+            {columns(lang).map((column, i) => (
               <div key={column.title} data-reveal style={{ "--i": i + 1 } as React.CSSProperties}>
                 <p className="text-sm font-medium text-fg">{column.title}</p>
                 <ul className="mt-2 sm:mt-4 sm:space-y-3">
@@ -112,7 +135,7 @@ export function SiteFooter() {
                       >
                         {link.logo && <span className="mr-1 inline-flex w-5 shrink-0 justify-center">{link.logo}</span>}
                         {link.label}
-                        {link.current && <span className="ml-1 rounded-full bg-accent-pale px-2 py-0.5 text-[11px] leading-4 font-medium text-accent-ink max-sm:text-[12px]">This site</span>}
+                        {link.current && <span className="ml-1 rounded-full bg-accent-pale px-2 py-0.5 text-[11px] leading-4 font-medium text-accent-ink max-sm:text-[12px]">{t.thisSite}</span>}
                         {link.external && (
                           <ArrowUpRight
                             aria-hidden="true"
@@ -136,7 +159,7 @@ export function SiteFooter() {
             <a href={LINKS.email} className={`hover:text-fg max-sm:inline-flex max-sm:min-h-10 max-sm:items-center max-sm:bg-none ${linkUnderline}`}>
               {CONTACT_EMAIL}
             </a>
-            <BackToTop />
+            <BackToTop lang={lang} />
           </div>
         </div>
 

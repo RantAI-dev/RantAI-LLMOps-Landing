@@ -3,6 +3,7 @@
 import { useState } from "react"
 
 import { cn } from "@/lib/utils"
+import { num, type Lang } from "@/lib/i18n"
 import { useInView } from "@/components/home/shared"
 import { SectionHead } from "@/components/home/section-head"
 
@@ -73,147 +74,171 @@ function Wave({ seed, faint }: { seed: number; faint?: boolean }) {
   )
 }
 
-function Prob({ label, p, shown }: { label: string; p: number; shown: boolean }) {
+function Prob({ label, p, shown, lang }: { label: string; p: number; shown: boolean; lang: Lang }) {
   return (
     <p className="grid grid-cols-[64px_minmax(0,1fr)_40px] items-center gap-2.5 text-[13px]">
-      <span className="font-mono text-[12.5px]">{label}</span>
+      <span className="text-[13px] font-medium">{label}</span>
       <span className="block h-2 overflow-hidden rounded-full bg-card-2">
         <span className="block h-full rounded-full bg-accent transition-[width] duration-700 ease-out-soft" style={{ width: shown ? `${p}%` : 0 }} />
       </span>
-      <span className="text-right tabular-nums">0.{String(p).padStart(2, "0")}</span>
+      <span className="text-right tabular-nums">{num(lang, p / 100, 2)}</span>
     </p>
   )
 }
 
-type Method = { title: string; desc: string; row: (shown: boolean) => React.ReactNode; after: (shown: boolean) => React.ReactNode }
+type Method = { tag: string; title: Record<Lang, string>; row: (shown: boolean, lang: Lang) => React.ReactNode; after: (shown: boolean, lang: Lang) => React.ReactNode }
+
+const tr = (lang: Lang, en: string, id: string) => (lang === "id" ? id : en)
 
 const METHODS: Method[] = [
   {
-    title: "SFT",
-    desc: "Instruction tuning (prompt → completion)",
-    row: () => (
+    tag: "SFT",
+    title: { en: "Answer your way", id: "Menjawab gaya Anda" },
+    row: (_, l) => (
       <>
-        <Bubble who="user">Can I change my delivery address?</Bubble>
-        <Bubble who="model">Yes, until the order ships. Open the order, then Edit address.</Bubble>
+        <Bubble who="user">{tr(l, "Can I change my delivery address?", "Bisa ganti alamat pengiriman?")}</Bubble>
+        <Bubble who="model">{tr(l, "Yes, until the order ships. Open the order, then Edit address.", "Bisa, selama pesanan belum dikirim. Buka pesanan, lalu Ubah alamat.")}</Bubble>
         <Note>
-          <Key>prompt, not trained</Key>
-          <Key trained>answer, trained</Key>
+          <Key>{tr(l, "question", "pertanyaan")}</Key>
+          <Key trained>{tr(l, "the answer it learns", "jawaban yang dipelajari")}</Key>
         </Note>
       </>
     ),
-    after: () => (
+    after: (_, l) => (
       <>
-        <Bubble who="user">Can I cancel after it ships?</Bubble>
-        <Bubble who="model">Not after it ships, but you can return it within 30 days of delivery.</Bubble>
-        <Note>Answers in your words and format</Note>
+        <Bubble who="user">{tr(l, "Can I cancel after it ships?", "Bisa batal setelah dikirim?")}</Bubble>
+        <Bubble who="model">{tr(l, "Not after it ships, but you can return it within 30 days of delivery.", "Tidak bisa setelah dikirim, tapi Anda bisa retur dalam 30 hari sejak diterima.")}</Bubble>
+        <Note>{tr(l, "New questions, answered in your words and format", "Pertanyaan baru, dijawab dengan kata dan format Anda")}</Note>
       </>
     ),
   },
   {
-    title: "GRPO · RL",
-    desc: "Reasoning that is rewarded for correct answers",
-    row: () => (
+    tag: "GRPO · RL",
+    title: { en: "Reason step by step", id: "Bernalar bertahap" },
+    row: (_, l) => (
       <>
-        <Bubble who="user">A box holds 12 cups. How many boxes for 150 cups?</Bubble>
+        <Bubble who="user">{tr(l, "A box holds 12 cups. How many boxes for 150 cups?", "Satu kotak muat 12 gelas. Butuh berapa kotak untuk 150 gelas?")}</Bubble>
         <p className="rounded-xl bg-white px-3 py-2 text-[14px] shadow-[inset_0_0_0_1.5px_var(--color-card-2)]">
-          answer: <b className="font-semibold">13</b>
+          {tr(l, "answer", "jawaban")}: <b className="font-semibold">13</b>
         </p>
-        <Note>Only the final answer is given</Note>
+        <Note>{tr(l, "Only the final answer is given", "Hanya jawaban akhir yang diberikan")}</Note>
       </>
     ),
-    after: () => (
+    after: (_, l) => (
       <>
         <Bubble who="model" className="font-mono text-[12.5px]">
-          &lt;reasoning&gt;150 ÷ 12 = 12.5, round up&lt;/reasoning&gt;
+          &lt;reasoning&gt;{tr(l, "150 ÷ 12 = 12.5, round up", "150 ÷ 12 = 12,5, bulatkan ke atas")}&lt;/reasoning&gt;
           <br />
           &lt;answer&gt;13&lt;/answer&gt;
         </Bubble>
-        <Note>Rewarded when the answer matches</Note>
+        <Note>{tr(l, "Shows its working, rewarded when it is right", "Menunjukkan caranya, diberi nilai saat benar")}</Note>
       </>
     ),
   },
   {
-    title: "TTS",
-    desc: "Text-to-speech in a voice you train",
-    row: () => (
+    tag: "TTS",
+    title: { en: "Speak in your voice", id: "Bicara dengan suara Anda" },
+    row: (_, l) => (
       <>
         <Bubble who="user" className="self-start">
-          “Your order is on its way.”
+          {tr(l, "“Your order is on its way.”", "“Pesanan Anda sedang dikirim.”")}
         </Bubble>
         <Wave seed={1.7} faint />
-        <Note>Text with a recording of it</Note>
+        <Note>{tr(l, "A line of text with a recording of it", "Satu kalimat beserta rekamannya")}</Note>
       </>
     ),
-    after: () => (
+    after: (_, l) => (
       <>
         <Bubble who="user" className="self-start">
-          “Thanks for waiting.”
+          {tr(l, "“Thanks for waiting.”", "“Terima kasih sudah menunggu.”")}
         </Bubble>
         <Wave seed={1.3} />
-        <Note>New lines in the trained voice</Note>
+        <Note>{tr(l, "New lines, read in the trained voice", "Kalimat baru, dibacakan dengan suara itu")}</Note>
       </>
     ),
   },
   {
-    title: "Decision",
-    desc: "Typed answers with probabilities",
-    row: () => (
+    tag: "Decision",
+    title: { en: "Sort each request", id: "Memilah permintaan" },
+    row: (_, l) => (
       <>
         <Bubble who="user" className="self-start">
-          “Order shipped yesterday, customer wants to cancel.”
+          {tr(l, "“Order shipped yesterday, customer wants to cancel.”", "“Pesanan dikirim kemarin, pelanggan ingin batal.”")}
         </Bubble>
         <Note>
-          label <span className="rounded-full bg-navy px-2 py-0.5 text-[12px] text-white">return</span>
+          label <span className="rounded-full bg-navy px-2 py-0.5 text-[12px] text-white">{tr(l, "return", "retur")}</span>
         </Note>
       </>
     ),
-    after: (shown) => (
+    after: (shown, l) => (
       <>
-        <Prob label="return" p={91} shown={shown} />
-        <Prob label="refund" p={6} shown={shown} />
-        <Prob label="reply" p={3} shown={shown} />
-        <Note>One label, with its probability</Note>
+        <Prob label={tr(l, "return", "retur")} p={91} shown={shown} lang={l} />
+        <Prob label="refund" p={6} shown={shown} lang={l} />
+        <Prob label={tr(l, "reply", "balas")} p={3} shown={shown} lang={l} />
+        <Note>{tr(l, "One label, with how sure it is", "Satu label, beserta tingkat keyakinannya")}</Note>
       </>
     ),
   },
   {
-    title: "Vision",
-    desc: "Image + text, on a vision-language model",
-    row: () => (
+    tag: "Vision",
+    title: { en: "Read images and documents", id: "Membaca gambar dan dokumen" },
+    row: (_, l) => (
       <>
         <div className="flex items-center gap-3">
           <Doc total="245,000" />
           <div className="grid flex-1 gap-2">
             <Bubble who="user" className="self-stretch">
-              What is the total?
+              {tr(l, "What is the total?", "Berapa totalnya?")}
             </Bubble>
-            <Bubble who="model">245,000</Bubble>
+            <Bubble who="model">{num(l, 245000)}</Bubble>
           </div>
         </div>
         <Note>
-          <Key>image, never trained</Key>
-          <Key trained>answer, trained</Key>
+          <Key>{tr(l, "image", "gambar")}</Key>
+          <Key trained>{tr(l, "the answer it learns", "jawaban yang dipelajari")}</Key>
         </Note>
       </>
     ),
-    after: () => (
+    after: (_, l) => (
       <>
         <div className="flex items-center gap-3">
           <Doc total="1,180,500" />
           <div className="grid flex-1 gap-2">
             <Bubble who="user" className="self-stretch">
-              What is the total?
+              {tr(l, "What is the total?", "Berapa totalnya?")}
             </Bubble>
-            <Bubble who="model">1,180,500</Bubble>
+            <Bubble who="model">{num(l, 1180500)}</Bubble>
           </div>
         </div>
-        <Note>Reads documents it never saw</Note>
+        <Note>{tr(l, "Reads documents it has never seen", "Membaca dokumen yang belum pernah dilihat")}</Note>
       </>
     ),
   },
 ]
 
-export function MethodsSection() {
+const COPY = {
+  en: {
+    title: ["Teach it text, images", "or decisions."],
+    lede: "Choose what it should learn and bring examples like these. Training gives your model a small add‑on for that skill.",
+    mobileLede: "Choose a skill, bring examples like these.",
+    group: "What to teach",
+    one: "One example you give",
+    after: "After training",
+    train: "Training",
+  },
+  id: {
+    title: ["Ajari teks, gambar,", "atau keputusan."],
+    lede: "Pilih apa yang perlu dipelajari, lalu siapkan contoh seperti ini. Hasilnya add‑on kecil untuk model Anda.",
+    mobileLede: "Pilih keahliannya, siapkan contoh seperti ini.",
+    group: "Yang diajarkan",
+    one: "Satu contoh dari Anda",
+    after: "Setelah dilatih",
+    train: "Pelatihan",
+  },
+}
+
+export function MethodsSection({ lang }: { lang: Lang }) {
+  const t = COPY[lang]
   const [active, setActive] = useState(0)
   const [ref, inView] = useInView<HTMLDivElement>(0.3, true)
   const m = METHODS[active]
@@ -223,45 +248,45 @@ export function MethodsSection() {
         id="methods-title"
         title={
           <>
-            Teach it text, images
-            <br className="max-sm:hidden" /> or decisions.
+            {t.title[0]}
+            <br className="max-sm:hidden" /> {t.title[1]}
           </>
         }
-        lede="Pick a method, bring rows like these, and get a LoRA adapter on your base model."
-        mobileLede="Pick a method, bring rows like these, get an adapter."
+        lede={t.lede}
+        mobileLede={t.mobileLede}
       />
-      <div role="group" aria-label="Training method" className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div role="group" aria-label={t.group} className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {METHODS.map((x, i) => (
           <button
-            key={x.title}
+            key={x.tag}
             type="button"
             aria-pressed={i === active}
             onClick={() => setActive(i)}
             className={cn(
-              "rounded-card px-4 py-3.5 text-left transition-[background-color,box-shadow,color] duration-200 ease-out-soft last:max-sm:col-span-2",
+              "flex flex-col items-start gap-1.5 rounded-card px-4 py-3.5 text-left transition-[background-color,box-shadow,color] duration-200 ease-out-soft last:max-sm:col-span-2",
               i === active ? "bg-accent-pale text-accent-ink shadow-[inset_0_0_0_1.5px_var(--color-accent)]" : "bg-card hover:bg-card-2"
             )}
           >
-            <span className="block text-[15px] font-semibold">{x.title}</span>
-            <span className={cn("mt-0.5 block text-[12.5px] leading-[1.35] max-sm:hidden", i === active ? "text-accent-ink/80" : "text-muted")}>{x.desc}</span>
+            <span className="block text-[15px] leading-snug font-semibold">{x.title[lang]}</span>
+            <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", i === active ? "bg-white/70 text-accent-ink" : "bg-card-2 text-muted")}>{x.tag}</span>
           </button>
         ))}
       </div>
 
       <div ref={ref} className="mt-3 grid items-center gap-3 rounded-panel bg-card p-4 sm:p-6 lg:min-h-[340px] lg:grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)] lg:p-10">
         <div key={`a${active}`} className="ll-in flex min-h-[200px] flex-col justify-center gap-2.5 rounded-card bg-white p-[18px]">
-          <p className="text-[12px] font-medium text-muted">One training row</p>
-          {m.row(inView)}
+          <p className="text-[12px] font-medium text-muted">{t.one}</p>
+          {m.row(inView, lang)}
         </div>
         <div aria-hidden="true" className="flex items-center justify-center gap-2 text-center text-[12px] text-muted lg:flex-col">
           <span className="ll-flow h-5 w-0.5 lg:h-0.5 lg:w-full" />
-          <span className="rounded-[10px] bg-navy px-2.5 py-2 text-[12px] font-medium whitespace-nowrap text-white">LoRA · {m.title}</span>
+          <span className="rounded-[10px] bg-navy px-2.5 py-2 text-[12px] font-medium whitespace-nowrap text-white">{t.train}</span>
           <span className="ll-flow h-5 w-0.5 lg:h-0.5 lg:w-full" />
-          <span className="max-lg:hidden">on your base model</span>
+          <span className="whitespace-nowrap max-lg:hidden">LoRA · {m.tag}</span>
         </div>
         <div key={`b${active}`} className="ll-in flex min-h-[200px] flex-col justify-center gap-2.5 rounded-card bg-white p-[18px]">
-          <p className="text-[12px] font-medium text-muted">After training</p>
-          {m.after(inView)}
+          <p className="text-[12px] font-medium text-muted">{t.after}</p>
+          {m.after(inView, lang)}
         </div>
       </div>
     </section>

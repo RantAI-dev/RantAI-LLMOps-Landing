@@ -1,5 +1,6 @@
 import { CircleCheck, ChevronDown, FileText, Plug } from "lucide-react"
 
+import type { Lang } from "@/lib/i18n"
 import { AppBadge, AppBar, AppButton, AppCard, AppSegment, AppTitle, lossCurve, points } from "@/components/home/shared"
 
 /*
@@ -14,12 +15,21 @@ import { AppBadge, AppBar, AppButton, AppCard, AppSegment, AppTitle, lossCurve, 
 export const BASE_MODEL = "Qwen3-4B-Instruct"
 export const ADAPTER = "support-faq"
 
-export const ROWS: [string, string][] = [
-  ["How do I reset my password?", "Open Settings → Security, then Reset password."],
-  ["Can I change my delivery address?", "Yes, until the order ships. Open the order, then Edit address."],
-  ["What is the refund window?", "30 days from delivery, for unused items."],
-  ["Do you have a phone line?", "Not yet. Chat and email are answered every day."],
-]
+/** The sample dataset: a support team's questions and its own answers (the visitor's data, so it follows the page's language). */
+export const ROWS: Record<Lang, [string, string][]> = {
+  en: [
+    ["How do I reset my password?", "Open Settings → Security, then Reset password."],
+    ["Can I change my delivery address?", "Yes, until the order ships. Open the order, then Edit address."],
+    ["What is the refund window?", "30 days from delivery, for unused items."],
+    ["Do you have a phone line?", "Not yet. Chat and email are answered every day."],
+  ],
+  id: [
+    ["Bagaimana cara reset password?", "Buka Pengaturan → Keamanan, lalu Reset password."],
+    ["Bisa ganti alamat pengiriman?", "Bisa, selama pesanan belum dikirim. Buka pesanan, lalu Ubah alamat."],
+    ["Berapa lama batas refund?", "30 hari sejak barang diterima, untuk barang yang belum dipakai."],
+    ["Ada layanan telepon?", "Belum ada. Chat dan email dibalas setiap hari."],
+  ],
+}
 
 export const LOSS = lossCurve(60, 2.05, 0.71)
 export const EVAL_LOSS = lossCurve(12, 2.15, 0.86, 0.03, 3)
@@ -60,7 +70,7 @@ export function LossChart({ draw, className, w = 600, h = 120 }: { draw: boolean
   )
 }
 
-export function DatasetScreen() {
+export function DatasetScreen({ lang }: { lang: Lang }) {
   return (
     <>
       <AppTitle title="Add dataset" sub="Check the rows before saving">
@@ -83,7 +93,7 @@ export function DatasetScreen() {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map(([p, a]) => (
+            {ROWS[lang].map(([p, a]) => (
               <tr key={p} className="border-t border-(--a-line) align-top">
                 <td className="p-2">{p}</td>
                 <td className="p-2 text-(--a-soft)">{a}</td>
@@ -250,13 +260,13 @@ export function ServeScreen() {
 
 /* ---------- the phone versions: one compact card per step ---------- */
 
-export function DatasetMini() {
+export function DatasetMini({ lang }: { lang: Lang }) {
   return (
     <div>
       <p className="flex items-center gap-2 font-medium">
         support-faq.jsonl <AppBadge tone="ok">Valid</AppBadge>
       </p>
-      {ROWS.slice(0, 2).map(([p, a]) => (
+      {ROWS[lang].slice(0, 2).map(([p, a]) => (
         <div key={p} className="mt-2 border-t border-(--a-line) pt-2">
           <p>{p}</p>
           <p className="text-(--a-soft)">{a}</p>

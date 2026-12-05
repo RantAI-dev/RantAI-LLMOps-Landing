@@ -3,6 +3,7 @@
 import { useState } from "react"
 
 import { cn } from "@/lib/utils"
+import { num, type Lang } from "@/lib/i18n"
 import { useInView } from "@/components/home/shared"
 import { SectionHead } from "@/components/home/section-head"
 
@@ -16,8 +17,7 @@ import { SectionHead } from "@/components/home/section-head"
 
 const RUNS = [
   {
-    label: "support-faq · 1 epoch",
-    short: "1 epoch",
+    rounds: 1,
     rows: [
       ["arc_easy", 71.2, 71.0],
       ["winogrande", 64.8, 65.3],
@@ -25,8 +25,7 @@ const RUNS = [
     ] as [string, number, number][],
   },
   {
-    label: "support-faq · 4 epochs",
-    short: "4 epochs",
+    rounds: 4,
     rows: [
       ["arc_easy", 71.2, 70.6],
       ["winogrande", 64.8, 63.9],
@@ -35,9 +34,56 @@ const RUNS = [
   },
 ]
 
+/** What each standard test measures, in plain words; the benchmark's own name follows small. */
+const SKILL: Record<string, Record<Lang, string>> = {
+  arc_easy: { en: "Science basics", id: "Sains dasar" },
+  winogrande: { en: "Common sense", id: "Akal sehat" },
+  hellaswag: { en: "Everyday reasoning", id: "Nalar sehari-hari" },
+}
+
+const COPY = {
+  en: {
+    title: "Check it didn’t forget.",
+    lede: "Training on your data can make a model worse at general things. LLMOps tests it next to the original, so you see it before you ship.",
+    mobileLede: "Training can make a model worse at other things. You see it before you ship.",
+    panel: "Before vs after · 3 standard tests",
+    group: "Training run",
+    run: (n: number) => `${n} round${n > 1 ? "s" : ""} of training`,
+    runShort: (n: number) => `${n} round${n > 1 ? "s" : ""}`,
+    base: "Original model",
+    ft: "After training",
+    kept: "kept",
+    worse: "worse",
+    ok: "General skills kept",
+    bad: "General skills dropped",
+    of: "of 3",
+    okText: "tests kept. It learned your answers and lost nothing it knew before.",
+    badText: "tests kept. Four rounds taught it your answers but cost it everyday reasoning. Ship the 1-round model.",
+  },
+  id: {
+    title: "Pastikan ia tidak lupa.",
+    lede: "Dilatih dengan data Anda, model bisa jadi lebih buruk di hal umum. LLMOps mengujinya di samping model asli sebelum dipakai.",
+    mobileLede: "Pelatihan bisa membuat model lupa hal umum. Anda tahu sebelum dipakai.",
+    panel: "Sebelum vs sesudah · 3 tes standar",
+    group: "Putaran latihan",
+    run: (n: number) => `${n} putaran latihan`,
+    runShort: (n: number) => `${n} putaran`,
+    base: "Model asli",
+    ft: "Setelah dilatih",
+    kept: "aman",
+    worse: "turun",
+    ok: "Kemampuan umum aman",
+    bad: "Kemampuan umum turun",
+    of: "dari 3",
+    okText: "tes aman. Model belajar jawaban Anda tanpa kehilangan kemampuan lamanya.",
+    badText: "tes aman. Empat putaran mengajarkan jawaban Anda, tapi nalar sehari-harinya turun. Pakai model 1 putaran.",
+  },
+}
+
 const width = (v: number) => `${(v / 80) * 84}%`
 
-export function RetentionSection() {
+export function RetentionSection({ lang }: { lang: Lang }) {
+  const t = COPY[lang]
   const [run, setRun] = useState(0)
   const [ref, inView] = useInView<HTMLDivElement>(0.35, true)
   const rows = RUNS[run].rows
@@ -48,18 +94,18 @@ export function RetentionSection() {
     <section aria-labelledby="evals-title" id="evals" className="mx-auto max-w-[1280px] px-5 pt-24 lg:px-8 lg:pt-32">
       <SectionHead
         id="evals-title"
-        title="Check it didn’t forget."
-        lede="Every fine-tune is scored next to its base model, so a lost skill shows up before you ship."
-        mobileLede="Each fine-tune is scored next to its base model."
+        title={t.title}
+        lede={t.lede}
+        mobileLede={t.mobileLede}
       />
       <div ref={ref} className="mt-10 grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="rounded-panel bg-card px-4 py-5 sm:px-8 sm:py-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-medium">Retention · 3 benchmarks</p>
-            <div role="group" aria-label="Fine-tune run" className="inline-flex gap-0.5 rounded-full bg-white p-[3px]">
+            <p className="text-sm font-medium">{t.panel}</p>
+            <div role="group" aria-label={t.group} className="inline-flex gap-0.5 rounded-full bg-white p-[3px]">
               {RUNS.map((r, i) => (
                 <button
-                  key={r.label}
+                  key={r.rounds}
                   type="button"
                   aria-pressed={i === run}
                   onClick={() => setRun(i)}
@@ -68,8 +114,8 @@ export function RetentionSection() {
                     i === run ? "bg-accent-pale font-medium text-accent-ink" : "text-muted hover:text-fg"
                   )}
                 >
-                  <span className="sm:hidden">{r.short}</span>
-                  <span className="max-sm:hidden">{r.label}</span>
+                  <span className="sm:hidden">{t.runShort(r.rounds)}</span>
+                  <span className="max-sm:hidden">{t.run(r.rounds)}</span>
                 </button>
               ))}
             </div>
@@ -80,13 +126,16 @@ export function RetentionSection() {
               const d = ft - base
               const drop = d < -2
               return (
-                <li key={name} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 py-3.5 sm:grid-cols-[110px_minmax(0,1fr)_130px]", i > 0 && "border-t border-fg/[0.07]")}>
-                  <span className="text-sm font-medium">{name}</span>
+                <li key={name} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 py-3.5 sm:grid-cols-[170px_minmax(0,1fr)_130px]", i > 0 && "border-t border-fg/[0.07]")}>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">{SKILL[name][lang]}</span>
+                    <span className="block text-[12px] text-muted">{name}</span>
+                  </span>
                   <span className="col-span-2 grid gap-1.5 max-sm:row-start-2 sm:col-span-1">
                     {(
                       [
-                        [base, "bg-line", "Base"],
-                        [ft, drop ? "bg-err" : "bg-accent", "Fine-tune"],
+                        [base, "bg-line", t.base],
+                        [ft, drop ? "bg-err" : "bg-accent", t.ft],
                       ] as const
                     ).map(([v, bar, who]) => (
                       <span key={who} className="relative block h-3">
@@ -99,7 +148,7 @@ export function RetentionSection() {
                           style={{ left: inView ? width(v) : 0 }}
                         >
                           <span className="sr-only">{who} </span>
-                          {v.toFixed(1)}%
+                          {num(lang, v, 1)}%
                         </span>
                       </span>
                     ))}
@@ -110,7 +159,7 @@ export function RetentionSection() {
                       drop ? "bg-err-pale text-err" : "bg-ok-pale text-ok"
                     )}
                   >
-                    {drop ? `${d.toFixed(1)} · DROPPED` : "kept"}
+                    {drop ? `${num(lang, d, 1)} · ${t.worse}` : t.kept}
                   </span>
                 </li>
               )
@@ -119,11 +168,11 @@ export function RetentionSection() {
           <p className="mt-3 flex gap-5 text-[12px] text-muted">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-line" />
-              Base model
+              {t.base}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-accent" />
-              Fine-tune
+              {t.ft}
             </span>
           </p>
         </div>
@@ -131,14 +180,14 @@ export function RetentionSection() {
         <div aria-live="polite" className="flex flex-col justify-between gap-6 rounded-panel bg-navy p-6 text-white sm:p-7">
           <span className="inline-flex items-center gap-2 self-start rounded-full bg-white/[0.08] px-3 py-1.5 text-sm font-medium">
             <span aria-hidden="true" className={cn("size-2 rounded-full", ok ? "bg-[#4ade80]" : "bg-[#f87171]")} />
-            {ok ? "Base capability retained" : "Base capability dropped"}
+            {ok ? t.ok : t.bad}
           </span>
           <div>
-            <p className="text-[3rem] leading-none font-semibold tracking-[-0.05em] tabular-nums sm:text-[4rem]">{kept} of 3</p>
+            <p className="text-[3rem] leading-none font-semibold tracking-[-0.05em] tabular-nums sm:text-[4rem]">
+              {kept} {t.of}
+            </p>
             <p className="mt-3 text-[15px] leading-normal text-white/75">
-              {ok
-                ? "benchmarks kept. The adapter learned your answers without losing what the base model knew."
-                : "benchmarks kept. Four epochs taught it the answers and cost it common sense. Ship the 1-epoch run."}
+              {ok ? t.okText : t.badText}
             </p>
           </div>
         </div>

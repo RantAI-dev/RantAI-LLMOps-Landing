@@ -223,7 +223,7 @@ export function FooterWordmark({ text, className }: { text: string; className?: 
   )
 }
 
-export function BackToTop() {
+export function BackToTop({ lang }: { lang: "en" | "id" }) {
   return (
     <button
       type="button"
@@ -233,7 +233,7 @@ export function BackToTop() {
       }}
       className="group inline-flex items-center gap-2 rounded-full whitespace-nowrap transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent max-sm:min-h-10"
     >
-      Back to top
+      {lang === "id" ? "Kembali ke atas" : "Back to top"}
       <span className="grid size-7 place-items-center rounded-full border border-fg/10 transition-colors group-hover:border-fg group-hover:bg-fg group-hover:text-page">
         <ArrowUp aria-hidden="true" className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
       </span>

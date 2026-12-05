@@ -38,8 +38,9 @@ bun run lint     # ESLint (next/core-web-vitals)
 ```
 src/
   app/
-    layout.tsx         metadata, fonts
-    page.tsx           section order + JSON-LD
+    (en)/              English at /: layout.tsx (metadata, <html lang="en">) + page.tsx
+    (id)/              Indonesian at /id: layout.tsx (<html lang="id">) + id/page.tsx
+    fonts.ts           Geist, Geist Mono, Poppins (shared by both layouts)
     globals.css        palette and motion
     icon.png, apple-icon.png, favicon.ico
   components/home/
@@ -47,12 +48,16 @@ src/
     site-footer.tsx    family footer, footer-motion.tsx, social-icons.tsx
     footer-cta.tsx     LLMOps's own footer card
     smooth-scroll.tsx  Lenis
-    hero.tsx           the run: Dataset → Fine-tune → Evaluate → Serve
+    home-page.tsx      section order + JSON-LD, for one language
+    hero.tsx           the run: your examples → teach → check → use in your apps
     run-screens.tsx    the console screens the hero shows
+    example-section.tsx  the same question before and after training
+    why-section.tsx      why run your own model instead of a hosted chatbot
     methods-section.tsx, retention-section.tsx, serve-section.tsx, faq-section.tsx
     shared.tsx         logo mark, Chrome window, console shell, small UI pieces
   lib/
     site.ts            links, contact address, product list, nav anchors
+    i18n.ts            languages (en at /, id at /id) and number formatting
 ```
 
 ## Palette
@@ -70,5 +75,12 @@ because they show the product as it is.
 - Every product claim is traced to the RantAI-LLMOps repository (README,
   `src/lib/feature-status.ts`, the trainers).
 - Sample data in the mocks is neutral and made up: no client names, no real scores.
-- No pricing, demo, hardware, offline or licence claims until they are confirmed.
+- Plain words lead, technical terms follow small: a visitor who knows no ML should follow
+  the page; SFT, LoRA, vLLM and the benchmark names stay as secondary detail.
+- Each section keeps its copy as `{ en, id }` next to its markup. Indonesian is written for
+  Indonesian readers ("Anda", technical terms in English), and a heading never runs to
+  more lines than its English one.
+- No pricing, demo, offline or licence claims until they are confirmed. Hardware: only what
+  the product README states (ready-made images for the DGX Spark, built from source elsewhere).
+- RAG is not claimed: it is UI-only in the product today.
 - Contact: `contacts@rantai.dev`.

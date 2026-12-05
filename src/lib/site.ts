@@ -34,8 +34,9 @@ export const RANTAI_PRODUCTS = [
 
 /** Top bar anchors, in page order. `spy` = the sections that light the item. */
 export const NAV_ANCHORS = [
-  { label: "Fine-tune", href: "#methods", spy: ["methods"] },
-  { label: "Evals", href: "#evals", spy: ["evals"] },
-  { label: "Serve", href: "#serve", spy: ["serve"] },
-  { label: "FAQ", href: "#faq", spy: ["faq"] },
+  { label: { en: "Why", id: "Kenapa" }, href: "#example", spy: ["example", "why"] },
+  { label: { en: "Train", id: "Latih" }, href: "#methods", spy: ["methods"] },
+  { label: { en: "Check", id: "Periksa" }, href: "#evals", spy: ["evals"] },
+  { label: { en: "Serve", id: "Pakai" }, href: "#serve", spy: ["serve"] },
+  { label: { en: "FAQ", id: "FAQ" }, href: "#faq", spy: ["faq"] },
 ] as const

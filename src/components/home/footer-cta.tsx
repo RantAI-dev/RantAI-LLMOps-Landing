@@ -6,26 +6,44 @@ import { Check } from "lucide-react"
 import { CONTACT_EMAIL, LINKS } from "@/lib/site"
 import { PillLink, useInView, useReducedMotion } from "@/components/home/shared"
 import { cn } from "@/lib/utils"
+import type { Lang } from "@/lib/i18n"
 
-const STEPS = ["Dataset", "Fine-tune", "Evaluate", "Serve"]
+const COPY = {
+  en: {
+    title: ["Bring your examples.", "Leave with your model."],
+    lede: "We set LLMOps up on your GPU server and train your first model with you.",
+    steps: ["Your examples", "Teach", "Check", "Use in your apps"],
+    stepsLabel: "The four steps",
+    talk: "Talk to us",
+  },
+  id: {
+    title: ["Bawa contoh Anda.", "Bawa pulang modelnya."],
+    lede: "Kami pasang LLMOps di server GPU Anda dan melatih model pertama bersama Anda.",
+    steps: ["Contoh dari Anda", "Ajari", "Periksa", "Pakai di aplikasi"],
+    stepsLabel: "Empat langkahnya",
+    talk: "Hubungi kami",
+  },
+}
+const STEP_COUNT = 4
 
 /**
  * The footer's call to action, LLMOps's own (DESIGN.md §5: designed per
  * product). It closes the page's story: the same four steps as the hero's
  * run, ticking through once more while the card is on screen.
  */
-export function FooterCta() {
+export function FooterCta({ lang }: { lang: Lang }) {
+  const t = COPY[lang]
   const [ref, inView] = useInView<HTMLElement>(0.4)
   const reduced = useReducedMotion()
-  const [done, setDone] = useState(STEPS.length)
+  const [done, setDone] = useState(STEP_COUNT)
 
   useEffect(() => {
     if (!inView || reduced) {
-      setDone(STEPS.length)
+      setDone(STEP_COUNT)
       return
     }
     setDone(0)
-    const t = window.setInterval(() => setDone((d) => (d >= STEPS.length + 2 ? 0 : d + 1)), 700)
+    const t = window.setInterval(() => setDone((d) => (d >= STEP_COUNT + 2 ? 0 : d + 1)), 700)
     return () => window.clearInterval(t)
   }, [inView, reduced])
 
@@ -38,13 +56,13 @@ export function FooterCta() {
     >
       <div data-reveal>
         <h2 id="footer-cta-title" className="text-[1.625rem] leading-[1.06] font-semibold tracking-[-0.045em] whitespace-nowrap sm:text-[2.75rem]">
-          Bring one dataset.
+          {t.title[0]}
           <br />
-          Leave with your model.
+          {t.title[1]}
         </h2>
-        <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-white/70">We set LLMOps up on your GPU server and run the first fine-tune with you.</p>
-        <ol aria-label="The four steps" className="mt-6 flex flex-wrap gap-2">
-          {STEPS.map((s, i) => (
+        <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-white/70">{t.lede}</p>
+        <ol aria-label={t.stepsLabel} className="mt-6 flex flex-wrap gap-2">
+          {t.steps.map((s, i) => (
             <li
               key={s}
               className={cn(
@@ -62,7 +80,7 @@ export function FooterCta() {
       </div>
       <div data-reveal style={{ "--i": 1 } as React.CSSProperties} className="flex flex-col gap-3 sm:items-start lg:items-end">
         <PillLink href={LINKS.talk} variant="light" className="max-sm:w-full">
-          Talk to us
+          {t.talk}
         </PillLink>
         <a href={LINKS.email} className="text-sm text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline max-sm:self-center">
           {CONTACT_EMAIL}

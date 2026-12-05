@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState } from "react"
 import { ArrowRight, Menu, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { HOME, type Lang } from "@/lib/i18n"
 
 import { LINKS, NAV_ANCHORS } from "@/lib/site"
-import { LlmopsMark, Tip } from "@/components/home/shared"
+import { LlmopsMark } from "@/components/home/shared"
 
 /**
  * The family navbar: rantai-page `components/layout/navbar.tsx` copied 1:1
@@ -31,29 +32,67 @@ const pill =
 const sheetLink =
   "group flex min-h-14 items-center justify-between border-b border-fg/10 text-lg font-medium text-fg/60 transition-colors aria-[current]:text-fg"
 
-const links = [
-  ...NAV_ANCHORS.map((a) => ({ href: a.href, label: a.label, spy: a.href as string | undefined })),
-  { href: LINKS.talk, label: "Contact", spy: undefined },
-]
+const COPY = {
+  en: {
+    contact: "Contact",
+    talk: "Talk to us",
+    home: "Home",
+    homeLabel: "RantAI LLMOps home",
+    menu: "Open menu",
+    close: "Close",
+    sheetTitle: "Navigation",
+    sheetDesc: "Explore RantAI LLMOps: why, train, check and serve.",
+    language: "Language",
+    main: "Main",
+    mobile: "Mobile",
+  },
+  id: {
+    contact: "Kontak",
+    talk: "Hubungi kami",
+    home: "Beranda",
+    homeLabel: "Beranda RantAI LLMOps",
+    menu: "Buka menu",
+    close: "Tutup",
+    sheetTitle: "Navigasi",
+    sheetDesc: "Jelajahi RantAI LLMOps: kenapa, latih, periksa, dan pakai.",
+    language: "Bahasa",
+    main: "Utama",
+    mobile: "Menu HP",
+  },
+}
 
-/** rantai-page `language-switcher.tsx`. Indonesian is not written yet, so ID is shown but inert. */
-function LanguageSwitch({ size = "sm", className = "" }: { size?: "sm" | "lg"; className?: string }) {
+/** rantai-page `language-switcher.tsx`: English at `/`, Indonesian at `/id`. */
+function LanguageSwitch({ lang, size = "sm", className = "" }: { lang: Lang; size?: "sm" | "lg"; className?: string }) {
   const pad = size === "lg" ? "px-5 py-2.5 text-sm" : "px-2.5 py-1 text-xs"
   return (
-    <div role="group" aria-label="Language" className={cn("flex items-center rounded-full bg-(--bar-fg)/[0.06] p-0.5", className)}>
-      <span aria-current="true" className={cn("rounded-full font-medium transition-colors", pad, "bg-(--bar-bg) text-(--bar-fg) shadow-[0_1px_2px_rgb(0_0_0/0.08)]")}>
-        EN
-      </span>
-      <Tip label="Bahasa Indonesia is coming soon" className="[&_[role=tooltip]]:top-full [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:mt-2 [&_[role=tooltip]]:mb-0">
-        <span aria-disabled="true" tabIndex={0} className={cn("cursor-default rounded-full font-medium transition-colors", pad, "text-(--bar-fg)/55 hover:text-(--bar-fg)")}>
-          ID
-        </span>
-      </Tip>
+    <div role="group" aria-label={COPY[lang].language} className={cn("flex items-center rounded-full bg-(--bar-fg)/[0.06] p-0.5", className)}>
+      {(["en", "id"] as const).map((l) => (
+        <a
+          key={l}
+          href={HOME[l]}
+          hrefLang={l}
+          lang={l}
+          aria-current={l === lang ? "true" : undefined}
+          aria-label={l === "en" ? "English" : "Bahasa Indonesia"}
+          className={cn(
+            "rounded-full font-medium transition-[background-color,color,box-shadow] duration-200",
+            pad,
+            l === lang ? "bg-(--bar-bg) text-(--bar-fg) shadow-[0_1px_2px_rgb(0_0_0/0.08)]" : "text-(--bar-fg)/55 hover:text-(--bar-fg)"
+          )}
+        >
+          {l.toUpperCase()}
+        </a>
+      ))}
     </div>
   )
 }
 
-export function TopBar() {
+export function TopBar({ lang }: { lang: Lang }) {
+  const t = COPY[lang]
+  const links = [
+    ...NAV_ANCHORS.map((a) => ({ href: a.href, label: a.label[lang], spy: a.href as string | undefined })),
+    { href: LINKS.talk, label: t.contact, spy: undefined },
+  ]
   const headerRef = useRef<HTMLElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -199,12 +238,12 @@ export function TopBar() {
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-10">
-          <a href="#top" aria-label="RantAI LLMOps home" className="flex shrink-0 items-center gap-2.5 text-(--bar-fg) transition-opacity hover:opacity-75">
+          <a href="#top" aria-label={t.homeLabel} className="flex shrink-0 items-center gap-2.5 text-(--bar-fg) transition-opacity hover:opacity-75">
             <LlmopsMark className="h-[22px] w-auto" />
             <span className="text-[19px] font-semibold tracking-[-0.03em] whitespace-nowrap max-[359px]:text-[17px]">RantAI LLMOps</span>
           </a>
 
-          <nav aria-label="Main" className="hidden lg:block">
+          <nav aria-label={t.main} className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {links.map((l) => (
                 <li key={l.href}>
@@ -218,7 +257,7 @@ export function TopBar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitch className="hidden lg:flex" />
+          <LanguageSwitch lang={lang} className="hidden lg:flex" />
           {/* rantai-page `shared/pill-link.tsx`, solid, at the navbar's size */}
           <a
             href="#contact"
@@ -227,14 +266,14 @@ export function TopBar() {
               heroCta ? "bg-transparent text-(--bar-fg) hover:bg-(--bar-muted)" : "bg-(--bar-cta) text-(--bar-cta-fg) hover:bg-(--bar-cta-hover)"
             )}
           >
-            Talk to us
+            {t.talk}
             <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </a>
           {/* rantai-page `ui/button.tsx`, ghost, icon size, as its navbar sets it */}
           <button
             ref={buttonRef}
             type="button"
-            aria-label="Open menu"
+            aria-label={t.menu}
             aria-haspopup="dialog"
             aria-expanded="false"
             aria-controls={sheetId}
@@ -256,14 +295,14 @@ export function TopBar() {
       >
         <div className="flex flex-col gap-0.5 p-4 pr-14">
           <p id={`${sheetId}-title`} className="text-base font-medium text-fg">
-            Navigation
+            {t.sheetTitle}
           </p>
           <p id={`${sheetId}-desc`} className="text-sm text-fg/65">
-            Explore RantAI LLMOps: fine-tune, evals and serving.
+            {t.sheetDesc}
           </p>
         </div>
-        <nav aria-label="Mobile" className="flex flex-1 flex-col px-4">
-          {[{ href: "#top", label: "Home", spy: undefined }, ...links].map((l) => (
+        <nav aria-label={t.mobile} className="flex flex-1 flex-col px-4">
+          {[{ href: "#top", label: t.home, spy: undefined }, ...links].map((l) => (
             <a key={l.href} href={l.href} data-spy={l.spy} onClick={closeSheet} className={sheetLink}>
               {l.label}
               <span aria-hidden="true" className="mr-1 size-1.5 rounded-full bg-accent opacity-0 group-aria-[current]:opacity-100" />
@@ -274,10 +313,10 @@ export function TopBar() {
             onClick={closeSheet}
             className="group mt-8 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-navy px-7 text-[15px] font-medium text-white transition-colors hover:bg-navy-2 min-[380px]:hidden"
           >
-            Talk to us
+            {t.talk}
             <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </a>
-          <LanguageSwitch size="lg" className="mt-8 self-start" />
+          <LanguageSwitch lang={lang} size="lg" className="mt-8 self-start" />
         </nav>
         <button
           type="button"
@@ -286,7 +325,7 @@ export function TopBar() {
           className="absolute top-2 right-2 inline-flex size-10 shrink-0 items-center justify-center rounded-[min(0.36rem,12px)] border border-transparent bg-clip-padding text-fg transition-all outline-none select-none hover:bg-card focus-visible:border-fg/30 focus-visible:ring-3 focus-visible:ring-fg/15 active:translate-y-px"
         >
           <X className="size-4" aria-hidden="true" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t.close}</span>
         </button>
       </dialog>
     </header>

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Check } from "lucide-react"
 
 import { LINKS } from "@/lib/site"
+import { num, type Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { ChromeWindow, Console, PillLink, useInView, useReducedMotion } from "@/components/home/shared"
 import {
@@ -18,12 +19,37 @@ import {
   ServeScreen,
 } from "@/components/home/run-screens"
 
+/*
+ * Plain words lead (what a manager would call each step); the console's own
+ * terms follow small, for the people who will run it.
+ */
 const STEPS = [
-  { title: "Dataset", detail: "support-faq.jsonl · 2,140 rows", page: "Dataset", path: "datasets" },
-  { title: "Fine-tune", detail: "SFT · LoRA r16 on Qwen3-4B", page: "Fine-tune", path: "finetune" },
-  { title: "Evaluate", detail: "Scored next to the base model", page: "Evals", path: "evals" },
-  { title: "Serve", detail: `Attached to vLLM as ${ADAPTER}`, page: "Deployments", path: "serve" },
+  { title: { en: "Your examples", id: "Contoh dari Anda" }, detail: (l: Lang) => `support-faq.jsonl · ${num(l, 2140)} ${l === "id" ? "baris" : "rows"}`, page: "Dataset", path: "datasets" },
+  { title: { en: "Teach the model", id: "Ajari modelnya" }, detail: () => "Fine-tune · SFT · LoRA on Qwen3-4B", page: "Fine-tune", path: "finetune" },
+  { title: { en: "Check it", id: "Periksa hasilnya" }, detail: (l: Lang) => (l === "id" ? "Evals · dibandingkan dengan model asli" : "Evals · scored next to the original"), page: "Evals", path: "evals" },
+  { title: { en: "Use it in your apps", id: "Pakai di aplikasi Anda" }, detail: () => `Serve · ${ADAPTER} on vLLM`, page: "Deployments", path: "serve" },
 ] as const
+
+const COPY = {
+  en: {
+    eyebrow: "Private AI models for your organisation",
+    title: ["Your data in.", "Your model out."],
+    lede: "Teach an AI model with your own examples, so it answers the way your team does.",
+    talk: "Talk to us",
+    how: "How it works",
+    note: ["Self-hosted", "Your data stays on your server"],
+    rail: "One run, four steps",
+  },
+  id: {
+    eyebrow: "Model AI privat untuk organisasi Anda",
+    title: ["Data Anda masuk.", "Model Anda jadi."],
+    lede: "Ajari model AI dengan contoh dari tim Anda, agar menjawab persis seperti mereka.",
+    talk: "Hubungi kami",
+    how: "Cara kerjanya",
+    note: ["Self-hosted", "Data tetap di server Anda"],
+    rail: "Satu alur, empat langkah",
+  },
+}
 
 const STEP_MS = 5200
 
@@ -34,7 +60,8 @@ const STEP_MS = 5200
  * screen, pauses while the visitor points at the window, and every step can be
  * picked. Phones get the rail alone, with a small card under the active step.
  */
-export function Hero() {
+export function Hero({ lang }: { lang: Lang }) {
+  const t = COPY[lang]
   const [step, setStep] = useState(0)
   const [paused, setPaused] = useState(false)
   const [k, setK] = useState(0)
@@ -91,7 +118,7 @@ export function Hero() {
   }, [step])
 
   const s = STEPS[step]
-  const minis = [<DatasetMini key="d" />, <FinetuneMini key="f" draw={draw} />, <EvalMini key="e" />, <ServeMini key="s" />]
+  const minis = [<DatasetMini key="d" lang={lang} />, <FinetuneMini key="f" draw={draw} />, <EvalMini key="e" />, <ServeMini key="s" />]
 
   return (
     <section
@@ -100,31 +127,32 @@ export function Hero() {
       className="mx-auto grid max-w-[1280px] items-center gap-0 px-5 pt-6 pb-2 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-6 lg:pb-10 xl:grid-cols-[440px_minmax(0,1fr)] xl:gap-14"
     >
       <div>
-        <p className="text-sm font-medium text-muted">LLMOps for open models</p>
+        <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
         <h1 id="hero-title" className="mt-3 text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.05em] lg:text-[2.875rem] xl:text-[3.125rem]">
-          Your data in.
+          {t.title[0]}
           <br />
-          Your model out.
+          {t.title[1]}
         </h1>
         <p className="mt-4 text-[16px] leading-normal text-pretty text-muted lg:text-[17px]">
-          <span className="lg:hidden">Fine-tune, test and serve open models on your own GPU server.</span>
-          <span className="max-lg:hidden">Fine-tune, evaluate and serve open models on your own GPU server, from one console.</span>
+          {t.lede}
         </p>
         <div data-hero-cta className="mt-6 flex gap-2.5">
           <PillLink href={LINKS.talk} className="max-lg:flex-1">
-            Talk to us
+            {t.talk}
           </PillLink>
           <PillLink href="#methods" variant="outline" icon="none" className="max-lg:flex-1">
-            How it works
+            {t.how}
           </PillLink>
         </div>
         <p className="mt-3 text-[13px] text-muted">
-          Self-hosted<span className="mx-2 opacity-50">·</span>Data from disk, S3 or Hugging Face
+          {t.note[0]}
+          <span className="mx-2 opacity-50">·</span>
+          {t.note[1]}
         </p>
 
         <ol
           ref={railRef}
-          aria-label="One run, four steps"
+          aria-label={t.rail}
           className="relative mt-8 lg:mt-9"
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
@@ -139,7 +167,7 @@ export function Hero() {
             const on = i === step
             const done = i < step
             return (
-              <li key={st.title} data-step>
+              <li key={st.page} data-step>
                 <button
                   type="button"
                   aria-current={on ? "step" : undefined}
@@ -158,8 +186,8 @@ export function Hero() {
                     {on && !reduced && <span aria-hidden="true" className="ll-ping absolute -inset-[5px] rounded-full shadow-[0_0_0_3px_rgb(91_63_209/0.25)]" />}
                   </span>
                   <span className="min-w-0 pt-0.5">
-                    <span className={cn("block text-[15px] font-medium transition-colors", !on && "group-hover:text-accent-ink")}>{st.title}</span>
-                    <span className="block truncate text-[13px] text-muted">{st.detail}</span>
+                    <span className={cn("block text-[15px] font-medium transition-colors", !on && "group-hover:text-accent-ink")}>{st.title[lang]}</span>
+                    <span className="block truncate text-[12.5px] text-muted">{st.detail(lang)}</span>
                   </span>
                 </button>
                 {on && (
@@ -177,7 +205,7 @@ export function Hero() {
         <ChromeWindow title={`${s.page} · RantAI LLMOps`} path={s.path} className="h-[min(600px,calc(100dvh-8.5rem))] min-h-[520px]">
           <Console active={s.page}>
             <div key={step} className="ll-in flex flex-col gap-3">
-              {step === 0 && <DatasetScreen />}
+              {step === 0 && <DatasetScreen lang={lang} />}
               {step === 1 && <FinetuneScreen k={k} draw={draw} />}
               {step === 2 && <EvalScreen />}
               {step === 3 && <ServeScreen />}
