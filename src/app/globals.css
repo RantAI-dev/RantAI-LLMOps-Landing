@@ -272,6 +272,26 @@
   animation: ll-draw 600ms var(--ease-out-soft) both;
 }
 
+/* A paper receipt with a torn bottom edge (why-scenes.tsx). */
+.ll-receipt {
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x;
+}
+/* A line being printed on it. */
+@keyframes ll-print {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.ll-print {
+  animation: ll-print 300ms var(--ease-out-soft);
+}
+
 /* FAQ disclosure */
 .ll-faq summary::-webkit-details-marker {
   display: none;
