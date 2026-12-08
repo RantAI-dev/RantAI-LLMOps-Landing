@@ -151,34 +151,6 @@
   animation: ll-in 450ms var(--ease-out-soft) both;
 }
 
-/* A thin current running along a connector. */
-@keyframes ll-flow {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-.ll-flow {
-  background-image: linear-gradient(90deg, transparent, var(--color-accent), transparent);
-  background-size: 200% 100%;
-  animation: ll-flow 1.6s linear infinite;
-}
-
-/* A speech waveform, breathing. */
-@keyframes ll-wave {
-  from {
-    transform: scaleY(0.35);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-.ll-wave {
-  animation: ll-wave 1.1s ease-in-out infinite alternate;
-}
-
 /* A reply being typed. */
 @keyframes ll-dot {
   0%,
@@ -255,6 +227,372 @@
   .ll-yours[data-marks] mark {
     background-size: 100% 100%;
     color: var(--color-accent-ink);
+  }
+}
+
+/* The Train stage (methods-section.tsx). Each scene renders its finished
+   state; the script takes it back to the start and plays it. */
+@layer components {
+  /* On a phone the scenes share one grid cell, so the stage keeps the
+     tallest; from 1024 px it has a fixed height and they fill it. */
+  .ll-scene {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 300ms var(--ease-out-soft),
+      visibility 0s 300ms;
+  }
+  .ll-scene[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .ll-scene-in {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    gap: 10px;
+    padding: 20px 18px;
+  }
+  .ll-give {
+    opacity: 0.8;
+  }
+
+  /* Answer: what it took from your replies is lit */
+  [data-s="answer"] .f {
+    margin: 0 -2px;
+    padding: 0 2px;
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition:
+      background-color 250ms var(--ease-out-soft),
+      color 250ms var(--ease-out-soft);
+  }
+  [data-hl="1"] .f[data-f="1"],
+  [data-hl="2"] .f:is([data-f="1"], [data-f="2"]),
+  [data-hl="3"] .f {
+    background: var(--color-accent-pale);
+    color: var(--color-accent-ink);
+  }
+  .ll-typing .w {
+    transition: opacity 120ms linear;
+  }
+  .ll-typing .w:not([data-in]) {
+    opacity: 0;
+  }
+  .ll-cap {
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 250ms var(--ease-out-soft),
+      transform 250ms var(--ease-out-soft);
+  }
+  [data-done] .ll-cap {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Reason: a rail fills down; each dot lights as the fill reaches it */
+  .ll-rail {
+    position: absolute;
+    top: 10px;
+    left: 7px;
+    width: 2px;
+    height: var(--rh, calc(100% - 30px));
+    border-radius: 2px;
+    background: var(--color-line);
+  }
+  .ll-rail i {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+  .ll-steps li {
+    position: relative;
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--color-fg-soft);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.25;
+    transition: opacity 250ms var(--ease-out-soft);
+  }
+  .ll-steps li::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: -28px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-card);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+    transition:
+      background-color 200ms var(--ease-out-soft),
+      box-shadow 200ms var(--ease-out-soft);
+  }
+  .ll-steps li[data-on] {
+    opacity: 1;
+  }
+  .ll-steps li[data-on]::before {
+    background: var(--color-accent);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+  .ll-steps .ll-final {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--color-muted);
+  }
+  .ll-steps .ll-final::before {
+    top: calc(50% - 6px);
+  }
+  .ll-final b {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--color-fg);
+  }
+
+  /* Voice: words light as the playhead crosses the waveform */
+  .ll-said .w {
+    transition: color 180ms var(--ease-out-soft);
+  }
+  .ll-said .w[data-in] {
+    color: var(--color-fg);
+  }
+  .ll-wave-bars i {
+    flex: 1;
+    min-width: 2px;
+    max-width: 6px;
+    border-radius: 3px;
+    background: var(--color-line);
+    transition: background-color 150ms linear;
+  }
+  .ll-wave-bars i[data-p] {
+    background: var(--color-accent);
+  }
+
+  /* Sort: a request, its probabilities, the lanes it lands in */
+  .ll-tk {
+    transition:
+      opacity 250ms var(--ease-out-soft),
+      transform 250ms var(--ease-out-soft);
+  }
+  .ll-tk[data-hide] {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  .ll-pr {
+    color: var(--color-muted);
+    transition: color 200ms var(--ease-out-soft);
+  }
+  .ll-pr i {
+    background: var(--color-faint);
+    transition: background-color 200ms var(--ease-out-soft);
+  }
+  .ll-pr[data-win] {
+    color: var(--color-fg);
+  }
+  .ll-pr[data-win] i {
+    background: var(--color-accent);
+  }
+  .ll-lane h3 {
+    color: var(--color-fg-soft);
+    transition: color 200ms var(--ease-out-soft);
+  }
+  .ll-lane h3 svg {
+    color: var(--color-muted);
+    transition: color 200ms var(--ease-out-soft);
+  }
+  .ll-lane[data-hit] h3,
+  .ll-lane[data-hit] h3 svg {
+    color: var(--color-accent-ink);
+  }
+  .ll-slot {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    padding: 0 10px;
+    border-block: 7px solid #fff;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--color-fg-soft);
+  }
+  .ll-slot + .ll-slot {
+    display: none;
+  }
+  .ll-fly {
+    position: absolute;
+    z-index: 3;
+    box-shadow: 0 14px 30px -14px rgb(58 40 150 / 0.35);
+  }
+
+  /* Vision: a scan line reads the invoice */
+  .ll-paper {
+    position: relative;
+    overflow: hidden;
+    padding: 11px 11px 10px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 7.5px;
+    color: var(--color-fg-soft);
+    box-shadow:
+      0 1px 2px rgb(13 11 24 / 0.06),
+      0 18px 40px -24px rgb(30 20 80 / 0.35);
+    transform: rotate(-1.2deg);
+  }
+  .ll-paper hr {
+    height: 1px;
+    margin: 6px 0;
+    border: 0;
+    background: var(--color-card-2);
+  }
+  .ll-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 -3px;
+    padding: 2px 3px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 250ms var(--ease-out-soft),
+      color 250ms var(--ease-out-soft);
+  }
+  .ll-row span {
+    color: var(--color-muted);
+  }
+  .ll-row[data-read],
+  .ll-row[data-read] span {
+    color: var(--color-accent-ink);
+  }
+  .ll-row[data-read] {
+    background: var(--color-accent-pale);
+  }
+  .ll-tot {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+  .ll-beam {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 36px;
+    margin-top: -36px;
+    border-bottom: 2px solid var(--color-accent);
+    background: linear-gradient(to bottom, rgb(91 63 209 / 0), rgb(91 63 209 / 0.14));
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-links] path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    opacity: 0.45;
+  }
+  [data-links] circle {
+    fill: var(--color-accent);
+  }
+  .ll-read > div {
+    display: grid;
+    opacity: 0.22;
+    transition: opacity 250ms var(--ease-out-soft);
+  }
+  .ll-read > div[data-read] {
+    opacity: 1;
+  }
+  .ll-read dt {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .ll-read dd {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-fg);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (width >= 64rem) {
+    .ll-scene {
+      position: absolute;
+      inset: 0;
+    }
+    .ll-scene-in {
+      grid-template-columns: 184px 28px minmax(0, 1fr);
+      grid-template-rows: none;
+      align-content: stretch;
+      gap: 16px;
+      padding: 26px 28px;
+    }
+    .ll-give {
+      opacity: 0.72;
+    }
+    .ll-steps li {
+      font-size: 16px;
+    }
+    .ll-final b {
+      font-size: 30px;
+    }
+    .ll-slot {
+      -webkit-line-clamp: 2;
+      height: calc(2 * 1.35em + 16px);
+      padding: 0 11px;
+      border-block-width: 8px;
+      font-size: 13px;
+    }
+    .ll-slot + .ll-slot {
+      display: -webkit-box;
+      opacity: 0.55;
+    }
+    .ll-paper {
+      padding: 18px 18px 16px;
+      font-size: 10.5px;
+    }
+    .ll-paper hr {
+      margin: 9px 0;
+    }
+    .ll-row {
+      margin: 0 -4px;
+      padding: 3px 4px;
+    }
+    .ll-tot {
+      font-size: 12.5px;
+    }
+    .ll-read dd {
+      font-size: 17px;
+    }
+  }
+  @media (width >= 80rem) {
+    .ll-scene-in {
+      grid-template-columns: 212px 36px minmax(0, 1fr);
+      gap: 20px;
+      padding: 30px 36px;
+    }
+    .ll-read > div {
+      grid-template-columns: 96px minmax(0, 1fr);
+      align-items: baseline;
+      gap: 12px;
+    }
+    .ll-read dt {
+      font-size: 13px;
+    }
+    .ll-read dd {
+      font-size: 18px;
+    }
   }
 }
 
