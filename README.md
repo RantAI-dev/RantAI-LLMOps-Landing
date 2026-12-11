@@ -1,11 +1,11 @@
 # RantAI LLMOps — Landing Page
 
-Marketing site for **RantAI LLMOps**, the self-hosted platform that takes a model from
-dataset to live endpoint on hardware you control.
+Marketing site for **RantAI LLMOps**, the self-hosted console that takes an open model
+from a dataset to a live endpoint: fine-tune, evaluate against the base model, serve.
 
-Built to match the design system already used by
-[RantAI Agents](https://github.com/RantAI-dev) and RantAI Claw, so the three product sites
-read as one family.
+It is one of the RantAI product sites. The navbar, footer, language switch and smooth
+scrolling are ports of rantai.dev (by way of the Claw and Agents sites), so the family
+reads as one; the page itself tells LLMOps's own story.
 
 ## Stack
 
@@ -14,10 +14,9 @@ read as one family.
 | Framework | Next.js 15 (App Router) |
 | UI | React 19 |
 | Styling | Tailwind CSS v4 |
-| Components | Radix UI primitives + shadcn conventions |
 | Icons | lucide-react |
-| Motion | motion (Framer Motion) |
-| Type | Funnel Display via `next/font` |
+| Smooth scroll | Lenis (desktop only, off for reduced motion) |
+| Type | Geist and Geist Mono via `next/font`; Poppins inside the console mocks only (the real app's font) |
 
 ## Getting started
 
@@ -31,6 +30,7 @@ Other scripts:
 ```bash
 bun run build    # production build
 bun run start    # serve the production build
+bun run lint     # ESLint (next/core-web-vitals)
 ```
 
 ## Structure
@@ -38,44 +38,58 @@ bun run start    # serve the production build
 ```
 src/
   app/
-    _components/       one component per landing section
-      home-navbar.tsx
-      home-hero.tsx
-      home-features.tsx
-      home-workflow.tsx
-      home-serving.tsx
-      home-faq.tsx
-      home-cta.tsx
-      home-footer.tsx
-      reveal.tsx       shared scroll-reveal motion helpers
-    globals.css        design tokens (theme-home) + Tailwind
-    layout.tsx         metadata, fonts
-    page.tsx           section composition
-  components/ui/       button, badge
+    (en)/              English at /: layout.tsx (metadata, <html lang="en">) + page.tsx
+    (id)/              Indonesian at /id: layout.tsx (<html lang="id">) + id/page.tsx
+    fonts.ts           Geist, Geist Mono, Poppins (shared by both layouts)
+    globals.css        palette and motion
+    icon.png, apple-icon.png, favicon.ico
+  components/home/
+    top-bar.tsx        family navbar (rantai.dev 1:1, LLMOps content)
+    site-footer.tsx    family footer, footer-motion.tsx, social-icons.tsx
+    footer-cta.tsx     LLMOps's own footer card
+    smooth-scroll.tsx  Lenis
+    home-page.tsx      section order + JSON-LD, for one language
+    hero.tsx           the run: your examples → teach → check → use in your apps
+    run-screens.tsx    the console screens the hero shows
+    example-section.tsx  the same question before and after training
+    why-section.tsx      why run your own model instead of a hosted chatbot
+    methods-section.tsx, retention-section.tsx, serve-section.tsx, faq-section.tsx
+    shared.tsx         logo mark, Chrome window, console shell, small UI pieces
   lib/
-    branding.ts        product name, outbound links, sales address
-    utils.ts           cn()
+    site.ts            links, contact address, product list, nav anchors
+    i18n.ts            languages (en at /, id at /id) and number formatting
 ```
 
-## Design tokens
+## Palette
 
-Tokens live in `globals.css` under `.theme-home`, carried over verbatim from the Agents
-landing — primary `#0069a8`, radius `0.45rem`, brand navy `#050a30`.
+All colours are variables in `src/app/globals.css` (`@theme`). LLMOps's signature is an
+indigo accent (`--color-accent`, `--color-accent-pale`, `--color-accent-ink`) on a slightly
+violet grey; the main button is navy `#050a30`, as on every RantAI site. Swap the accent
+there and the whole page follows.
 
-The class is applied on the landing root wrapper rather than `:root`. This is deliberate:
-the page is a public marketing surface and stays light regardless of the visitor's system
-theme, matching the other two product sites.
+The console mocks keep the real app's own look (its warm off-white tokens and Poppins),
+because they show the product as it is.
 
-## Editing content
+## Content rules
 
-Copy lives inside each section component as a top-level `const` array, so adding a feature
-card or an FAQ entry means editing one list — no prop drilling.
-
-Product name, demo URL, and contact addresses are centralised in `src/lib/branding.ts`.
-Change them there once rather than across seven components.
-
-## Links
-
-- Demo — `https://demo.llmops.rantai.dev`
-- Docs — not published yet, rendered with a "Soon" badge in the footer
-- Sales — `contact@rantai.dev`
+- Every product claim is traced to the RantAI-LLMOps repository (README,
+  `src/lib/feature-status.ts`, the trainers).
+- Sample data in the mocks is neutral and made up: no client names. The only real numbers
+  are the ones measured on RantAI's own test server (speech recognition WER with its
+  confidence interval, the base voice's CER, the CPU benchmarks), each with its hardware and
+  test set beside it. Never quote fine-tuned voice numbers, customer logos, quotes or user counts.
+- Product screenshots come from the public demo build (sample data only):
+  `DEMO_URL=... OUT=/tmp/screens node scripts/capture-screens.mjs`, then
+  `SRC=/tmp/screens node scripts/optimize-screens.mjs` (webp into `public/screens/`, sizes in
+  `src/lib/screens.ts`). `node scripts/check-landing.mjs <url>` checks 1440 and 390 px.
+- The demo link is `DEMO_URL` in `src/lib/site.ts` (`https://demo.llmops.rantai.dev`): use it
+  everywhere, never another demo address.
+- Plain words lead, technical terms follow small: a visitor who knows no ML should follow
+  the page; SFT, LoRA, vLLM and the benchmark names stay as secondary detail.
+- Each section keeps its copy as `{ en, id }` next to its markup. Indonesian is written for
+  Indonesian readers ("Anda", technical terms in English), and a heading never runs to
+  more lines than its English one.
+- No pricing, offline or licence claims until they are confirmed. Hardware: only what
+  the product README states (ready-made images for the DGX Spark, built from source elsewhere).
+- RAG is not claimed: it is UI-only in the product today.
+- Contact: `contacts@rantai.dev`.
