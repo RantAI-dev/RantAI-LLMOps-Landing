@@ -215,7 +215,7 @@ export function ServeSection({ lang }: { lang: Lang }) {
                 <span className={CODE.prompt}>$</span> <span className={CODE.command}>curl</span>{" "}
                 <span className={CODE.string}>
                   <span className="sm:hidden">$LLMOPS</span>
-                  <span className="max-sm:hidden">https://llmops.internal</span>/v1/chat/completions
+                  <span className="max-sm:hidden">https://llmops.example.com</span>/v1/chat/completions
                 </span>{" "}
                 \{"\n"}
                 {"  "}
@@ -234,7 +234,7 @@ export function ServeSection({ lang }: { lang: Lang }) {
                 <span className={CODE.prompt}>$</span> <span className={CODE.command}>curl</span>{" "}
                 <span className={CODE.string}>
                   <span className="sm:hidden">$LLMOPS</span>
-                  <span className="max-sm:hidden">https://llmops.internal</span>/v1/audio/transcriptions
+                  <span className="max-sm:hidden">https://llmops.example.com</span>/v1/audio/transcriptions
                 </span>{" "}
                 \{"\n"}
                 {"  "}
