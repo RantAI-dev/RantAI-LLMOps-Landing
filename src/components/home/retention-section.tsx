@@ -52,6 +52,7 @@ const COPY = {
     runShort: (n: number) => `${n} round${n > 1 ? "s" : ""}`,
     base: "Original model",
     ft: "After training",
+    sample: "Illustration with sample numbers. Run it on your own model in the demo.",
     kept: "kept",
     worse: "worse",
     ok: "General skills kept",
@@ -70,6 +71,7 @@ const COPY = {
     runShort: (n: number) => `${n} putaran`,
     base: "Model asli",
     ft: "Setelah dilatih",
+    sample: "Ilustrasi dengan angka contoh. Coba dengan model Anda sendiri di demo.",
     kept: "aman",
     worse: "turun",
     ok: "Kemampuan umum aman",
@@ -175,6 +177,7 @@ export function RetentionSection({ lang }: { lang: Lang }) {
               {t.ft}
             </span>
           </p>
+          <p className="mt-2 text-[12px] text-muted">{t.sample}</p>
         </div>
 
         <div aria-live="polite" className="flex flex-col justify-between gap-6 rounded-panel bg-navy p-6 text-white sm:p-7">

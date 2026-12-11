@@ -1,6 +1,6 @@
 import { ArrowUpRight, Mail } from "lucide-react"
 
-import { CONTACT_EMAIL, LINKS, NAV_ANCHORS, RANTAI_PRODUCTS, SOCIAL_LINKS } from "@/lib/site"
+import { CONTACT_EMAIL, DEMO_URL, LINKS, NAV_ANCHORS, RANTAI_PRODUCTS, SOCIAL_LINKS } from "@/lib/site"
 import type { Lang } from "@/lib/i18n"
 import { LlmopsMark } from "@/components/home/shared"
 import { SocialIcon } from "@/components/home/social-icons"
@@ -24,6 +24,7 @@ const linkUnderline =
 const COPY = {
   en: {
     product: "Product",
+    demo: "Live demo",
     connect: "Connect",
     products: "RantAI products",
     contact: "Contact",
@@ -34,6 +35,7 @@ const COPY = {
   },
   id: {
     product: "Produk",
+    demo: "Demo langsung",
     connect: "Terhubung",
     products: "Produk RantAI",
     contact: "Kontak",
@@ -49,7 +51,7 @@ function columns(lang: Lang): { title: string; links: FooterLink[] }[] {
   return [
     {
       title: t.product,
-      links: NAV_ANCHORS.map((a) => ({ label: a.label[lang], href: a.href })),
+      links: [...NAV_ANCHORS.map((a) => ({ label: a.label[lang], href: a.href })), { label: t.demo, href: DEMO_URL, external: true }],
     },
     {
       title: t.connect,

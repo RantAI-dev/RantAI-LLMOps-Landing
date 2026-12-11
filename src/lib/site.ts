@@ -3,13 +3,20 @@
  *
  * Every product claim on the page is traced to the product repository
  * (RantAI-dev/RantAI-LLMOps: README, src/lib/feature-status.ts and the
- * trainers). Sample data in the mocks is neutral and made up: no
- * client names, no real scores.
+ * trainers). Sample data in the mocks is neutral and made up: no client
+ * names. The few real numbers on the page (speech recognition WER, base
+ * voice CER, CPU benchmarks) were measured on RantAI's own test server and
+ * always carry their hardware and test-set label; no fine-tuned voice
+ * numbers, customer logos, quotes or user counts are claimed.
  */
 
 export const CONTACT_EMAIL = "contacts@rantai.dev"
 
+/** The public demo build of the product: sample data only, password prefilled. */
+export const DEMO_URL = "https://demo.llmops.rantai.dev"
+
 export const LINKS = {
+  demo: DEMO_URL,
   email: `mailto:${CONTACT_EMAIL}`,
   talk: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("RantAI LLMOps")}`,
   github: "https://github.com/RantAI-dev",
@@ -34,9 +41,11 @@ export const RANTAI_PRODUCTS = [
 
 /** Top bar anchors, in page order. `spy` = the sections that light the item. */
 export const NAV_ANCHORS = [
-  { label: { en: "Why", id: "Kenapa" }, href: "#example", spy: ["example", "why"] },
+  { label: { en: "Product", id: "Produk" }, href: "#product", spy: ["example", "why", "product"] },
   { label: { en: "Train", id: "Latih" }, href: "#methods", spy: ["methods"] },
   { label: { en: "Check", id: "Periksa" }, href: "#evals", spy: ["evals"] },
+  { label: { en: "Speech", id: "Suara" }, href: "#speech", spy: ["speech"] },
+  { label: { en: "Edge", id: "Edge" }, href: "#edge", spy: ["edge"] },
   { label: { en: "Serve", id: "Pakai" }, href: "#serve", spy: ["serve"] },
   { label: { en: "FAQ", id: "FAQ" }, href: "#faq", spy: ["faq"] },
 ] as const

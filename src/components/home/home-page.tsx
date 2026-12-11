@@ -5,8 +5,11 @@ import { SmoothScroll } from "@/components/home/smooth-scroll"
 import { Hero } from "@/components/home/hero"
 import { ExampleSection } from "@/components/home/example-section"
 import { WhySection } from "@/components/home/why-section"
+import { ProductTour } from "@/components/home/product-tour"
 import { MethodsSection } from "@/components/home/methods-section"
 import { RetentionSection } from "@/components/home/retention-section"
+import { SpeechSection } from "@/components/home/speech-section"
+import { EdgeSection } from "@/components/home/edge-section"
 import { ServeSection } from "@/components/home/serve-section"
 import { FAQ, FaqSection } from "@/components/home/faq-section"
 
@@ -15,8 +18,9 @@ const SKIP = { en: "Skip to content", id: "Langsung ke konten" }
 /**
  * The landing page tells one story, top to bottom: what it is (hero), why a
  * general model is not enough (example), why run your own (why), then the
- * run itself: how it is taught (methods), whether it got worse at anything
- * (evals) and how apps use it (serve), then the footer's invitation.
+ * product itself (the tour of the real console), how it is taught (methods),
+ * whether it got worse at anything (evals), speech, CPU and edge, and how
+ * apps use it (serve), then the footer's invitation to try the demo.
  */
 export function HomePage({ lang }: { lang: Lang }) {
   const jsonLd = [
@@ -56,8 +60,11 @@ export function HomePage({ lang }: { lang: Lang }) {
         <Hero lang={lang} />
         <ExampleSection lang={lang} />
         <WhySection lang={lang} />
+        <ProductTour lang={lang} />
         <MethodsSection lang={lang} />
         <RetentionSection lang={lang} />
+        <SpeechSection lang={lang} />
+        <EdgeSection lang={lang} />
         <ServeSection lang={lang} />
         <FaqSection lang={lang} />
       </main>

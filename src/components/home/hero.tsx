@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react"
 import { Lock, Pause } from "lucide-react"
 
-import { LINKS } from "@/lib/site"
+import { DEMO_URL, LINKS } from "@/lib/site"
 import { num, type Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { LlmopsMark, Picks, PillLink, useHold, useInView, useReducedMotion } from "@/components/home/shared"
@@ -30,7 +30,9 @@ const COPY: Record<
     lede: string
     mobileLede: string
     talk: string
-    how: string
+    tryDemo: string
+    demoNote: string
+    spec: string[]
     note: [string, string]
     picks: string
     paused: string
@@ -45,10 +47,12 @@ const COPY: Record<
   en: {
     eyebrow: "Private AI models for your organisation",
     title: ["Same question.", "Your answer."],
-    lede: "Teach an open AI model with your own examples, so it answers the way your team does. On your own server.",
+    lede: "Teach an open AI model with your own examples, so it answers the way your team does. Text, vision and speech, on your own server.",
     mobileLede: "Teach an AI model your team’s answers, on your own server.",
     talk: "Talk to us",
-    how: "How it works",
+    tryDemo: "Try the demo",
+    demoNote: "Live demo with sample data. No sign-up; the password is filled in for you.",
+    spec: ["Your GPU", "Any open model", "OpenAI-compatible", "CPU and edge ready"],
     note: ["Self-hosted", "Your data stays on your server"],
     picks: "Pick a question",
     paused: "Paused",
@@ -84,10 +88,12 @@ const COPY: Record<
   id: {
     eyebrow: "Model AI privat untuk organisasi Anda",
     title: ["Pertanyaan sama.", "Jawaban Anda."],
-    lede: "Ajari model AI open source dengan contoh dari tim Anda, agar menjawab seperti mereka. Di server Anda sendiri.",
+    lede: "Ajari model AI open source dengan contoh dari tim Anda, agar menjawab seperti mereka. Teks, vision, dan suara, di server Anda sendiri.",
     mobileLede: "Ajari model AI jawaban tim Anda, di server Anda sendiri.",
     talk: "Hubungi kami",
-    how: "Cara kerjanya",
+    tryDemo: "Coba demo",
+    demoNote: "Demo langsung dengan data contoh. Tanpa daftar; password sudah terisi untuk Anda.",
+    spec: ["GPU Anda", "Model open source apa pun", "Kompatibel OpenAI", "Siap CPU dan edge"],
     note: ["Self-hosted", "Data tetap di server Anda"],
     picks: "Pilih pertanyaan",
     paused: "Dijeda",
@@ -321,19 +327,27 @@ export function Hero({ lang }: { lang: Lang }) {
           <span className="max-lg:hidden">{t.lede}</span>
         </p>
         <div data-hero-cta className="mt-6 flex gap-2.5 lg:mt-7">
-          <PillLink href={LINKS.talk} className="max-lg:flex-1">
+          <PillLink href={DEMO_URL} icon="external" external className="max-lg:flex-1">
+            {t.tryDemo}
+          </PillLink>
+          <PillLink href={LINKS.talk} variant="outline" icon="none" className="max-lg:flex-1">
             {t.talk}
           </PillLink>
-          <PillLink href="#methods" variant="outline" icon="none" className="max-lg:flex-1">
-            {t.how}
-          </PillLink>
         </div>
+        <p className="mt-3 text-[13px] leading-normal text-muted">{t.demoNote}</p>
         <p className="mt-3.5 flex items-center gap-1.5 text-[13px] text-muted">
           <Lock aria-hidden="true" className="size-3.5 text-accent-ink" strokeWidth={2} />
           {t.note[0]}
           <span className="opacity-50">·</span>
           {t.note[1]}
         </p>
+        <ul className="mt-5 flex flex-wrap gap-1.5">
+          {t.spec.map((x) => (
+            <li key={x} className="rounded-full bg-fg/5 px-2.5 py-1.5 text-[12.5px] font-medium text-fg-soft">
+              {x}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div

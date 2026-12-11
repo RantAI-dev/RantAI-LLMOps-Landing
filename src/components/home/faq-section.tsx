@@ -42,6 +42,18 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
       a: "Through an OpenAI-compatible API (served by vLLM, SGLang or Ollama), so code written for the OpenAI API can call it. Each trained model has a name your app picks.",
     },
     {
+      q: "Does it handle speech?",
+      a: "Yes. Speech recognition (Whisper) and text-to-speech can be fine-tuned, evaluated and served from the same console, behind the same OpenAI-compatible gateway.",
+    },
+    {
+      q: "Do we need a GPU for everything?",
+      a: "Training needs a GPU. Small models can be exported to GGUF and served on CPU or edge machines; the console benchmarks them for you first.",
+    },
+    {
+      q: "How do we know a fine-tune actually helped?",
+      a: "Every evaluation can compare base and fine-tune on the same test set, with a 95% confidence interval on the difference.",
+    },
+    {
       q: "What does it cost?",
       a: `It depends on your setup. Write to ${CONTACT_EMAIL} and we will plan it with you.`,
     },
@@ -74,6 +86,18 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
     {
       q: "Bagaimana aplikasi saya memakai modelnya?",
       a: "Lewat API yang kompatibel dengan OpenAI (dilayani vLLM, SGLang, atau Ollama), jadi kode yang dibuat untuk API OpenAI bisa langsung memanggilnya. Setiap model terlatih punya nama yang dipilih aplikasi Anda.",
+    },
+    {
+      q: "Apakah mendukung suara?",
+      a: "Ya. Speech recognition (Whisper) dan text-to-speech bisa di-fine-tune, dievaluasi, dan dilayani dari konsol yang sama, lewat gateway kompatibel OpenAI yang sama.",
+    },
+    {
+      q: "Apakah semuanya butuh GPU?",
+      a: "Training butuh GPU. Model kecil bisa diekspor ke GGUF dan dilayani di CPU atau mesin edge; konsol mengukurnya dulu untuk Anda.",
+    },
+    {
+      q: "Bagaimana kami tahu fine-tune benar-benar membantu?",
+      a: "Setiap evaluasi bisa membandingkan model dasar dan hasil fine-tune pada test set yang sama, dengan interval kepercayaan 95% untuk selisihnya.",
     },
     {
       q: "Berapa biayanya?",

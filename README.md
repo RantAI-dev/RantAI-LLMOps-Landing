@@ -74,13 +74,22 @@ because they show the product as it is.
 
 - Every product claim is traced to the RantAI-LLMOps repository (README,
   `src/lib/feature-status.ts`, the trainers).
-- Sample data in the mocks is neutral and made up: no client names, no real scores.
+- Sample data in the mocks is neutral and made up: no client names. The only real numbers
+  are the ones measured on RantAI's own test server (speech recognition WER with its
+  confidence interval, the base voice's CER, the CPU benchmarks), each with its hardware and
+  test set beside it. Never quote fine-tuned voice numbers, customer logos, quotes or user counts.
+- Product screenshots come from the public demo build (sample data only):
+  `DEMO_URL=... OUT=/tmp/screens node scripts/capture-screens.mjs`, then
+  `SRC=/tmp/screens node scripts/optimize-screens.mjs` (webp into `public/screens/`, sizes in
+  `src/lib/screens.ts`). `node scripts/check-landing.mjs <url>` checks 1440 and 390 px.
+- The demo link is `DEMO_URL` in `src/lib/site.ts` (`https://demo.llmops.rantai.dev`): use it
+  everywhere, never another demo address.
 - Plain words lead, technical terms follow small: a visitor who knows no ML should follow
   the page; SFT, LoRA, vLLM and the benchmark names stay as secondary detail.
 - Each section keeps its copy as `{ en, id }` next to its markup. Indonesian is written for
   Indonesian readers ("Anda", technical terms in English), and a heading never runs to
   more lines than its English one.
-- No pricing, demo, offline or licence claims until they are confirmed. Hardware: only what
+- No pricing, offline or licence claims until they are confirmed. Hardware: only what
   the product README states (ready-made images for the DGX Spark, built from source elsewhere).
 - RAG is not claimed: it is UI-only in the product today.
 - Contact: `contacts@rantai.dev`.

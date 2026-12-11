@@ -3,25 +3,27 @@
 import { useEffect, useState } from "react"
 import { Check } from "lucide-react"
 
-import { CONTACT_EMAIL, LINKS } from "@/lib/site"
+import { CONTACT_EMAIL, DEMO_URL, LINKS } from "@/lib/site"
 import { PillLink, useInView, useReducedMotion } from "@/components/home/shared"
 import { cn } from "@/lib/utils"
 import type { Lang } from "@/lib/i18n"
 
 const COPY = {
   en: {
-    title: ["Bring your examples.", "Leave with your model."],
-    lede: "We set LLMOps up on your GPU server and train your first model with you.",
+    title: ["See it running", "with sample data."],
+    lede: "Open the live demo: every screen is the real product, filled with sample data. When you are ready, we install it on your hardware and train your first model with you.",
     steps: ["Your examples", "Teach", "Check", "Use in your apps"],
     stepsLabel: "The four steps",
-    talk: "Talk to us",
+    talk: "Contact sales",
+    demo: "Try the demo",
   },
   id: {
-    title: ["Bawa contoh Anda.", "Bawa pulang modelnya."],
-    lede: "Kami pasang LLMOps di server GPU Anda dan melatih model pertama bersama Anda.",
+    title: ["Lihat langsung", "dengan data contoh."],
+    lede: "Buka demo langsungnya: setiap layar adalah produk aslinya, berisi data contoh. Setelah siap, kami pasang di hardware Anda dan melatih model pertama bersama Anda.",
     steps: ["Contoh dari Anda", "Ajari", "Periksa", "Pakai di aplikasi"],
     stepsLabel: "Empat langkahnya",
-    talk: "Hubungi kami",
+    talk: "Hubungi sales",
+    demo: "Coba demo",
   },
 }
 const STEP_COUNT = 4
@@ -79,7 +81,15 @@ export function FooterCta({ lang }: { lang: Lang }) {
         </ol>
       </div>
       <div data-reveal style={{ "--i": 1 } as React.CSSProperties} className="flex flex-col gap-3 sm:items-start lg:items-end">
-        <PillLink href={LINKS.talk} variant="light" className="max-sm:w-full">
+        <PillLink href={DEMO_URL} variant="light" icon="external" external className="max-sm:w-full">
+          {t.demo}
+        </PillLink>
+        <PillLink
+          href={LINKS.talk}
+          variant="outline"
+          icon="none"
+          className="border-white/25 text-white hover:border-white/50 hover:bg-white/10 max-sm:w-full"
+        >
           {t.talk}
         </PillLink>
         <a href={LINKS.email} className="text-sm text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline max-sm:self-center">

@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
-import { ArrowRight, Menu, X } from "lucide-react"
+import { useEffect, useId, useRef } from "react"
+import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { HOME, type Lang } from "@/lib/i18n"
 
-import { LINKS, NAV_ANCHORS } from "@/lib/site"
+import { DEMO_URL, NAV_ANCHORS } from "@/lib/site"
 import { LlmopsMark } from "@/components/home/shared"
 
 /**
@@ -17,10 +17,11 @@ import { LlmopsMark } from "@/components/home/shared"
  * glass on md and up. Turns dark while a `[data-nav-dark]` section sits
  * under it, as rantai.dev does (the LLMOps page has none today).
  *
- * Product-specific, as the owner asked: the bar's Talk to us stays ghost while
- * the hero's own button is on screen and becomes the main button
- * once it scrolls away; the links light up by the section on screen (scroll
- * spy) instead of by route. The sheet is a native <dialog> with the same
+ * Product-specific, as the owner asked: the bar's main button is the live
+ * demo, Talk to us sits beside it as a ghost button; the links light up by
+ * the section on screen (scroll spy) instead of by route. The links need
+ * room, so the full list shows from xl (1280 px) and the sheet takes over
+ * below it. The sheet is a native <dialog> with the same
  * look and motion as rantai.dev's Radix sheet. Scrolled/dark state is written
  * as attributes, so scrolling never re-renders React.
  */
@@ -34,27 +35,29 @@ const sheetLink =
 
 const COPY = {
   en: {
-    contact: "Contact",
     talk: "Talk to us",
+    demo: "Try the demo",
+    demoShort: "Demo",
     home: "Home",
     homeLabel: "RantAI LLMOps home",
     menu: "Open menu",
     close: "Close",
     sheetTitle: "Navigation",
-    sheetDesc: "Explore RantAI LLMOps: why, train, check and serve.",
+    sheetDesc: "Explore RantAI LLMOps: product, train, check, speech, edge and serve.",
     language: "Language",
     main: "Main",
     mobile: "Mobile",
   },
   id: {
-    contact: "Kontak",
     talk: "Hubungi kami",
+    demo: "Coba demo",
+    demoShort: "Demo",
     home: "Beranda",
     homeLabel: "Beranda RantAI LLMOps",
     menu: "Buka menu",
     close: "Tutup",
     sheetTitle: "Navigasi",
-    sheetDesc: "Jelajahi RantAI LLMOps: kenapa, latih, periksa, dan pakai.",
+    sheetDesc: "Jelajahi RantAI LLMOps: produk, latih, periksa, suara, edge, dan pakai.",
     language: "Bahasa",
     main: "Utama",
     mobile: "Menu HP",
@@ -89,28 +92,11 @@ function LanguageSwitch({ lang, size = "sm", className = "" }: { lang: Lang; siz
 
 export function TopBar({ lang }: { lang: Lang }) {
   const t = COPY[lang]
-  const links = [
-    ...NAV_ANCHORS.map((a) => ({ href: a.href, label: a.label[lang], spy: a.href as string | undefined })),
-    { href: LINKS.talk, label: t.contact, spy: undefined },
-  ]
+  const links = NAV_ANCHORS.map((a) => ({ href: a.href, label: a.label[lang], spy: a.href as string | undefined }))
   const headerRef = useRef<HTMLElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const sheetId = useId()
-
-  // The bar's Talk to us stays quiet (ghost) while the hero's own button
-  // is on screen, and becomes the main button once that one scrolls away.
-  const [heroCta, setHeroCta] = useState(true)
-  useEffect(() => {
-    const el = document.querySelector("[data-hero-cta]")
-    if (!el) {
-      setHeroCta(false)
-      return
-    }
-    const io = new IntersectionObserver(([e]) => setHeroCta(e.isIntersecting), { rootMargin: "-64px 0px 0px 0px" })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
 
   // Scrolled, and dark while a dark section sits under the bar (rantai.dev).
   useEffect(() => {
@@ -215,7 +201,7 @@ export function TopBar({ lang }: { lang: Lang }) {
     const onBackdrop = (e: MouseEvent) => {
       if (e.target === d) closeSheet()
     }
-    const mq = window.matchMedia("(min-width: 64rem)")
+    const mq = window.matchMedia("(min-width: 80rem)")
     const onWide = () => {
       if (mq.matches && d.open) d.close()
     }
@@ -243,7 +229,7 @@ export function TopBar({ lang }: { lang: Lang }) {
             <span className="text-[19px] font-semibold tracking-[-0.03em] whitespace-nowrap max-[359px]:text-[17px]">RantAI LLMOps</span>
           </a>
 
-          <nav aria-label={t.main} className="hidden lg:block">
+          <nav aria-label={t.main} className="hidden xl:block">
             <ul className="flex items-center gap-1">
               {links.map((l) => (
                 <li key={l.href}>
@@ -257,17 +243,23 @@ export function TopBar({ lang }: { lang: Lang }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitch lang={lang} className="hidden lg:flex" />
-          {/* rantai-page `shared/pill-link.tsx`, solid, at the navbar's size */}
+          <LanguageSwitch lang={lang} className="hidden xl:flex" />
           <a
             href="#contact"
-            className={cn(
-              "group inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-[379px]:hidden lg:h-9",
-              heroCta ? "bg-transparent text-(--bar-fg) hover:bg-(--bar-muted)" : "bg-(--bar-cta) text-(--bar-cta-fg) hover:bg-(--bar-cta-hover)"
-            )}
+            className="group inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-transparent px-4 text-sm font-medium text-(--bar-fg) transition-colors hover:bg-(--bar-muted) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:hidden xl:h-9"
           >
             {t.talk}
-            <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </a>
+          {/* rantai-page `shared/pill-link.tsx`, solid, at the navbar's size */}
+          <a
+            href={DEMO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-(--bar-cta) px-4 text-sm font-medium text-(--bar-cta-fg) transition-colors hover:bg-(--bar-cta-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-[359px]:hidden xl:h-9"
+          >
+            <span className="max-[479px]:hidden">{t.demo}</span>
+            <span className="min-[480px]:hidden">{t.demoShort}</span>
+            <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none max-[479px]:hidden" />
           </a>
           {/* rantai-page `ui/button.tsx`, ghost, icon size, as its navbar sets it */}
           <button
@@ -278,7 +270,7 @@ export function TopBar({ lang }: { lang: Lang }) {
             aria-expanded="false"
             aria-controls={sheetId}
             onClick={openSheet}
-            className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-[0.45rem] border border-transparent bg-clip-padding text-(--bar-fg) transition-all outline-none select-none hover:bg-(--bar-muted) focus-visible:border-fg/30 focus-visible:ring-3 focus-visible:ring-fg/15 aria-expanded:bg-(--bar-muted) lg:hidden"
+            className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-[0.45rem] border border-transparent bg-clip-padding text-(--bar-fg) transition-all outline-none select-none hover:bg-(--bar-muted) focus-visible:border-fg/30 focus-visible:ring-3 focus-visible:ring-fg/15 aria-expanded:bg-(--bar-muted) xl:hidden"
           >
             <Menu className="size-5" aria-hidden="true" />
           </button>
@@ -309,9 +301,18 @@ export function TopBar({ lang }: { lang: Lang }) {
             </a>
           ))}
           <a
+            href={DEMO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-8 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-navy px-7 text-[15px] font-medium text-white transition-colors hover:bg-navy-2"
+          >
+            {t.demo}
+            <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+          </a>
+          <a
             href="#contact"
             onClick={closeSheet}
-            className="group mt-8 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-navy px-7 text-[15px] font-medium text-white transition-colors hover:bg-navy-2 min-[380px]:hidden"
+            className="group mt-3 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-fg/15 px-7 text-[15px] font-medium text-fg transition-colors hover:bg-fg/[0.04]"
           >
             {t.talk}
             <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />

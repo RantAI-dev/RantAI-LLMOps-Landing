@@ -4,7 +4,10 @@ import { useState } from "react"
 
 import { cn } from "@/lib/utils"
 import type { Lang } from "@/lib/i18n"
-import { CODE } from "@/components/home/shared"
+import { DEMO_URL } from "@/lib/site"
+import { SCREENS } from "@/lib/screens"
+import { CODE, PillLink } from "@/components/home/shared"
+import { ScreenWindow } from "@/components/home/screen-window"
 import { SectionHead } from "@/components/home/section-head"
 
 const BASE_MODEL = "Qwen3-4B-Instruct"
@@ -39,6 +42,19 @@ const COPY = {
     on: "on",
     off: "off",
     pick: "Model to call",
+    modes: { label: "Endpoint", chat: "Chat", audio: "Transcribe" },
+    audioModel: "Speech recognition (Whisper)",
+    transcript: "selamat pagi semuanya terima kasih sudah datang hari ini",
+    transcriptNote: "Sample clip, transcribed in Indonesian.",
+    keys: {
+      title: "Per-client API keys",
+      text: "Give every app or team its own key. Revoke one without touching the rest.",
+      points: ["Choose which models each key can call.", "One gateway, OpenAI-compatible, for chat and audio."],
+      alt: "The Deploy API access tab: the gateway address for clients, the list of exposed models, and two named API keys, production and staging.",
+      window: "Deploy · API access",
+      open: "Open the screenshot at full size",
+      demo: "Try the demo",
+    },
     ask: "Can I change my delivery address?",
     reply: {
       base: "You can usually change it in your account settings. Contact support if you need help.",
@@ -61,6 +77,19 @@ const COPY = {
     on: "aktif",
     off: "nonaktif",
     pick: "Model yang dipanggil",
+    modes: { label: "Endpoint", chat: "Chat", audio: "Transkripsi" },
+    audioModel: "Speech recognition (Whisper)",
+    transcript: "selamat pagi semuanya terima kasih sudah datang hari ini",
+    transcriptNote: "Klip contoh, ditranskripsi dalam bahasa Indonesia.",
+    keys: {
+      title: "API key per klien",
+      text: "Beri setiap aplikasi atau tim key-nya sendiri. Cabut satu tanpa mengganggu yang lain.",
+      points: ["Tentukan model mana yang boleh dipanggil tiap key.", "Satu gateway kompatibel OpenAI, untuk chat dan audio."],
+      alt: "Tab API access di Deploy: alamat gateway untuk klien, daftar model yang dibuka, dan dua API key bernama, production dan staging.",
+      window: "Deploy · API access",
+      open: "Buka tangkapan layar dalam ukuran penuh",
+      demo: "Coba demo",
+    },
     ask: "Bisa ganti alamat pengiriman?",
     reply: {
       base: "Biasanya bisa diubah di pengaturan akun. Hubungi support jika butuh bantuan.",
@@ -75,6 +104,7 @@ export function ServeSection({ lang }: { lang: Lang }) {
   const t = COPY[lang]
   const [adapters, setAdapters] = useState(START)
   const [model, setModel] = useState("support-faq")
+  const [mode, setMode] = useState<"chat" | "audio">("chat")
   const live = ["base", ...adapters.filter((a) => a.on).map((a) => a.name)]
   const current = live.includes(model) ? model : "base"
 
@@ -138,54 +168,123 @@ export function ServeSection({ lang }: { lang: Lang }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 rounded-panel bg-fg p-4 font-mono text-[12px] leading-[1.7] text-[#e6e3f2] sm:p-6 sm:text-[13px]">
-          <div role="group" aria-label={t.pick} className="flex flex-wrap gap-1.5">
-            {["base", ...adapters.map((a) => a.name)].map((m) => {
-              const can = live.includes(m)
-              return (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div role="group" aria-label={t.modes.label} className="inline-flex gap-0.5 rounded-full bg-white/[0.07] p-[3px] font-sans">
+              {(["chat", "audio"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
-                  disabled={!can}
-                  aria-pressed={m === current}
-                  onClick={() => setModel(m)}
+                  aria-pressed={mode === m}
+                  onClick={() => setMode(m)}
                   className={cn(
-                    "rounded-full px-3 py-1 text-[12px] transition-colors duration-200",
-                    m === current ? "bg-[#b9a8ff] text-fg" : "bg-white/[0.07] text-[#c9c4dd] hover:bg-white/[0.12]",
-                    !can && "cursor-not-allowed line-through opacity-40"
+                    "h-7 rounded-full px-3 text-[12px] transition-colors duration-200",
+                    mode === m ? "bg-white text-fg" : "text-[#c9c4dd] hover:text-white"
                   )}
                 >
-                  {m}
+                  {t.modes[m]}
                 </button>
-              )
-            })}
+              ))}
+            </div>
+            {mode === "chat" && (
+              <div role="group" aria-label={t.pick} className="flex flex-wrap gap-1.5">
+                {["base", ...adapters.map((a) => a.name)].map((m) => {
+                  const can = live.includes(m)
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      disabled={!can}
+                      aria-pressed={m === current}
+                      onClick={() => setModel(m)}
+                      className={cn(
+                        "rounded-full px-3 py-1 text-[12px] transition-colors duration-200",
+                        m === current ? "bg-[#b9a8ff] text-fg" : "bg-white/[0.07] text-[#c9c4dd] hover:bg-white/[0.12]",
+                        !can && "cursor-not-allowed line-through opacity-40"
+                      )}
+                    >
+                      {m}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
           <pre className="m-0 break-words whitespace-pre-wrap">
-            <code>
-              <span className={CODE.prompt}>$</span> <span className={CODE.command}>curl</span>{" "}
-              <span className={CODE.string}>
-                <span className="sm:hidden">$LLMOPS</span>
-                <span className="max-sm:hidden">https://llmops.internal</span>/v1/chat/completions
-              </span>{" "}
-              \{"\n"}
-              {"  "}
-              <span className={CODE.flag}>-H</span> <span className={CODE.string}>&quot;Authorization: Bearer $KEY&quot;</span> \{"\n"}
-              {"  "}
-              <span className={CODE.flag}>-d</span> <span className={CODE.string}>&apos;{"{"}&quot;model&quot;: &quot;</span>
-              {key}
-              <span className={CODE.string}>
-                &quot;,{"\n"}
-                {"       "}&quot;messages&quot;: [{"{"}&quot;role&quot;: &quot;user&quot;,{"\n"}
-                {"         "}&quot;content&quot;: &quot;{t.ask}&quot;{"}"}]{"}"}&apos;
-              </span>
-            </code>
+            {mode === "chat" ? (
+              <code>
+                <span className={CODE.prompt}>$</span> <span className={CODE.command}>curl</span>{" "}
+                <span className={CODE.string}>
+                  <span className="sm:hidden">$LLMOPS</span>
+                  <span className="max-sm:hidden">https://llmops.internal</span>/v1/chat/completions
+                </span>{" "}
+                \{"\n"}
+                {"  "}
+                <span className={CODE.flag}>-H</span> <span className={CODE.string}>&quot;Authorization: Bearer $KEY&quot;</span> \{"\n"}
+                {"  "}
+                <span className={CODE.flag}>-d</span> <span className={CODE.string}>&apos;{"{"}&quot;model&quot;: &quot;</span>
+                {key}
+                <span className={CODE.string}>
+                  &quot;,{"\n"}
+                  {"       "}&quot;messages&quot;: [{"{"}&quot;role&quot;: &quot;user&quot;,{"\n"}
+                  {"         "}&quot;content&quot;: &quot;{t.ask}&quot;{"}"}]{"}"}&apos;
+                </span>
+              </code>
+            ) : (
+              <code>
+                <span className={CODE.prompt}>$</span> <span className={CODE.command}>curl</span>{" "}
+                <span className={CODE.string}>
+                  <span className="sm:hidden">$LLMOPS</span>
+                  <span className="max-sm:hidden">https://llmops.internal</span>/v1/audio/transcriptions
+                </span>{" "}
+                \{"\n"}
+                {"  "}
+                <span className={CODE.flag}>-H</span> <span className={CODE.string}>&quot;Authorization: Bearer $KEY&quot;</span> \{"\n"}
+                {"  "}
+                <span className={CODE.flag}>-F</span> <span className={CODE.string}>file=@clip.wav</span> \{"\n"}
+                {"  "}
+                <span className={CODE.flag}>-F</span> <span className={CODE.string}>model=</span>
+                <span className={CODE.key}>whisper-small-id</span>
+              </code>
+            )}
           </pre>
           <div aria-live="polite" className="border-t border-white/10 pt-4 font-sans text-[14px] leading-normal">
-            <p className="mb-1.5 text-[12px] text-[#8c87a6]">{current} · vLLM</p>
-            <p key={current} className="ll-in">
-              {t.reply[current]}
-            </p>
+            {mode === "chat" ? (
+              <>
+                <p className="mb-1.5 text-[12px] text-[#8c87a6]">{current} · vLLM</p>
+                <p key={current} className="ll-in">
+                  {t.reply[current]}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mb-1.5 text-[12px] text-[#8c87a6]">whisper-small-id · {t.audioModel}</p>
+                <p key="audio" className="ll-in">
+                  {t.transcript}
+                </p>
+                <p className="mt-1.5 text-[12px] text-[#8c87a6]">{t.transcriptNote}</p>
+              </>
+            )}
           </div>
         </div>
+      </div>
+
+      <div className="mt-3 grid items-center gap-6 rounded-panel bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-10 lg:p-8">
+        <div>
+          <h3 className="text-[1.5rem] leading-[1.1] font-semibold tracking-[-0.035em] text-balance lg:text-[1.75rem]">{t.keys.title}</h3>
+          <p className="mt-3 text-[15px] leading-normal text-fg-soft">{t.keys.text}</p>
+          <ul className="mt-4 grid gap-2.5">
+            {t.keys.points.map((p) => (
+              <li key={p} className="flex gap-3 text-[15px] leading-normal text-fg-soft">
+                <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-accent" />
+                {p}
+              </li>
+            ))}
+          </ul>
+          <PillLink href={DEMO_URL} icon="external" external className="mt-6">
+            {t.keys.demo}
+          </PillLink>
+        </div>
+        <ScreenWindow shot={SCREENS.deployAccess} alt={t.keys.alt} label={t.keys.window} open={t.keys.open} sizes="(min-width: 1280px) 760px, (min-width: 1024px) 60vw, 100vw" />
       </div>
     </section>
   )
