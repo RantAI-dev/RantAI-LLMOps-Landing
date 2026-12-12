@@ -44,7 +44,7 @@ for (const [name, viewport] of [
       noAlt: [...document.images].filter((i) => i.alt === null).length,
       demo: [...document.querySelectorAll("a[href*='demo']")].map((a) => a.href),
     }))
-    const badDemo = r.demo.filter((h) => h !== "https://demo.llmops.rantai.dev/")
+    const badDemo = r.demo.filter((h) => h !== "https://demo-llmops.rantai.dev/")
     if (r.overflow > 0) problems.push(`horizontal overflow ${r.overflow}px`)
     if (r.broken.length) problems.push(`broken images: ${r.broken.join(", ")}`)
     if (badDemo.length) problems.push(`demo links off target: ${badDemo.join(", ")}`)

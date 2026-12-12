@@ -11,7 +11,7 @@ import type { Lang } from "@/lib/i18n"
 const COPY = {
   en: {
     title: ["See it running", "with sample data."],
-    lede: "Open the live demo: every screen is the real product, filled with sample data. When you are ready, we install it on your hardware and train your first model with you.",
+    lede: "Open the live demo: every screen is the real product, filled with sample data. When you are ready, talk to us about installing it on your hardware.",
     steps: ["Your examples", "Teach", "Check", "Use in your apps"],
     stepsLabel: "The four steps",
     talk: "Contact sales",
@@ -19,7 +19,7 @@ const COPY = {
   },
   id: {
     title: ["Lihat langsung", "dengan data contoh."],
-    lede: "Buka demo langsungnya: setiap layar adalah produk aslinya, berisi data contoh. Setelah siap, kami pasang di hardware Anda dan melatih model pertama bersama Anda.",
+    lede: "Buka demo langsungnya: setiap layar adalah produk aslinya, berisi data contoh. Setelah siap, hubungi kami untuk membahas pemasangan di hardware Anda.",
     steps: ["Contoh dari Anda", "Ajari", "Periksa", "Pakai di aplikasi"],
     stepsLabel: "Empat langkahnya",
     talk: "Hubungi sales",

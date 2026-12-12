@@ -13,7 +13,7 @@
 export const CONTACT_EMAIL = "contacts@rantai.dev"
 
 /** The public demo build of the product: sample data only, password prefilled. */
-export const DEMO_URL = "https://demo.llmops.rantai.dev"
+export const DEMO_URL = "https://demo-llmops.rantai.dev"
 
 export const LINKS = {
   demo: DEMO_URL,
@@ -41,9 +41,9 @@ export const RANTAI_PRODUCTS = [
 
 /** Top bar anchors, in page order. `spy` = the sections that light the item. */
 export const NAV_ANCHORS = [
-  { label: { en: "Product", id: "Produk" }, href: "#product", spy: ["example", "why", "product"] },
+  { label: { en: "Product", id: "Produk" }, href: "#product", spy: ["why", "product"] },
   { label: { en: "Train", id: "Latih" }, href: "#methods", spy: ["methods"] },
-  { label: { en: "Check", id: "Periksa" }, href: "#evals", spy: ["evals"] },
+  { label: { en: "Compare", id: "Bandingkan" }, href: "#evals", spy: ["evals"] },
   { label: { en: "Speech", id: "Suara" }, href: "#speech", spy: ["speech"] },
   { label: { en: "Edge", id: "Edge" }, href: "#edge", spy: ["edge"] },
   { label: { en: "Serve", id: "Pakai" }, href: "#serve", spy: ["serve"] },

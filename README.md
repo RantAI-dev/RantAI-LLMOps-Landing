@@ -51,7 +51,6 @@ src/
     home-page.tsx      section order + JSON-LD, for one language
     hero.tsx           the run: your examples → teach → check → use in your apps
     run-screens.tsx    the console screens the hero shows
-    example-section.tsx  the same question before and after training
     why-section.tsx      why run your own model instead of a hosted chatbot
     methods-section.tsx, retention-section.tsx, serve-section.tsx, faq-section.tsx
     shared.tsx         logo mark, Chrome window, console shell, small UI pieces
@@ -82,7 +81,7 @@ because they show the product as it is.
   `DEMO_URL=... OUT=/tmp/screens node scripts/capture-screens.mjs`, then
   `SRC=/tmp/screens node scripts/optimize-screens.mjs` (webp into `public/screens/`, sizes in
   `src/lib/screens.ts`). `node scripts/check-landing.mjs <url>` checks 1440 and 390 px.
-- The demo link is `DEMO_URL` in `src/lib/site.ts` (`https://demo.llmops.rantai.dev`): use it
+- The demo link is `DEMO_URL` in `src/lib/site.ts` (`https://demo-llmops.rantai.dev`): use it
   everywhere, never another demo address.
 - Plain words lead, technical terms follow small: a visitor who knows no ML should follow
   the page; SFT, LoRA, vLLM and the benchmark names stay as secondary detail.

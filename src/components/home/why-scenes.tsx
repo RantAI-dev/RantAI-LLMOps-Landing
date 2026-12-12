@@ -133,8 +133,8 @@ function cloudPath(cx: number, cy: number, k: number) {
 }
 
 const FILE_COPY = {
-  en: { outside: "Outside", inside: "Your company", file: "customer-chats.csv", fileShort: "chats.csv", rows: "rows", insideShort: "Inside", leave: "Leaves your company", leaveShort: "Leaves", stay: "Never leaves", stayShort: "Stays" },
-  id: { outside: "Di luar", inside: "Perusahaan Anda", file: "chat-pelanggan.csv", fileShort: "chat.csv", rows: "baris", insideShort: "Di dalam", leave: "Keluar dari perusahaan Anda", leaveShort: "Keluar", stay: "Tidak pernah keluar", stayShort: "Tetap" },
+  en: { outside: "Outside", inside: "Your company", file: "customer-chats.csv", fileShort: "chats.csv", rows: "sample file", insideShort: "Inside", leave: "Leaves your company", leaveShort: "Leaves", stay: "Never leaves", stayShort: "Stays" },
+  id: { outside: "Di luar", inside: "Perusahaan Anda", file: "chat-pelanggan.csv", fileShort: "chat.csv", rows: "file contoh", insideShort: "Di dalam", leave: "Keluar dari perusahaan Anda", leaveShort: "Keluar", stay: "Tidak pernah keluar", stayShort: "Tetap" },
 }
 
 const FILE_CYC = 3200
@@ -264,7 +264,7 @@ export function FileScene({ lang, own, play, token, still }: SceneProps) {
             {g.fw < 220 ? c.fileShort : c.file}
           </text>
           <text x={g.sm ? 30 : 52} y={g.fy + g.fh / 2 + (g.sm ? 12 : 17)} className={cn("fill-muted", g.sm ? "text-[10.5px]" : "text-[13.5px]")}>
-            {num(lang, 2140)} {c.rows}
+            {c.rows}
           </text>
           <Rack x={g.rx} y={g.ry} w={g.rw} rackRef={rack} />
           {own ? (
@@ -305,8 +305,8 @@ export function FileScene({ lang, own, play, token, still }: SceneProps) {
 /* ---------- 2 · Cost: the same busy month; one bill prints a line per batch, the other stays one line ---------- */
 
 const BILL_COPY = {
-  en: { count: "Messages this month", bill: "Your bill", billNote: "billed per message", msgs: "messages", billed: "billed", server: "Your GPU server", serverNote: "this month", fixed: "Fixed cost", same: "same" },
-  id: { count: "Pesan bulan ini", bill: "Tagihan Anda", billNote: "ditagih per pesan", msgs: "pesan", billed: "ditagih", server: "Server GPU Anda", serverNote: "bulan ini", fixed: "Biaya tetap", same: "sama" },
+  en: { count: "Messages this month", bill: "Your bill", billNote: "billed per message", msgs: "messages", billed: "billed", server: "Your GPU server", serverNote: "this month", fixed: "Per-message bill", same: "none" },
+  id: { count: "Pesan bulan ini", bill: "Tagihan Anda", billNote: "ditagih per pesan", msgs: "pesan", billed: "ditagih", server: "Server GPU Anda", serverNote: "bulan ini", fixed: "Tagihan per pesan", same: "tidak ada" },
 }
 
 const PER = 1500
@@ -428,7 +428,7 @@ const CHAT_COPY = {
       "It depends on the store. Most let you edit it under Orders before it ships.",
       "Try this: open your orders, pick the order, then look for Edit address.",
     ],
-    // Your model answers the way your team does (example-section row 419).
+    // Your own model keeps answering the same until you change it.
     own: "Yes, until the order ships. Open the order, then tap Edit address.",
   },
   id: {
