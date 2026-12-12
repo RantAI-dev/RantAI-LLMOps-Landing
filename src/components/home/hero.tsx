@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { Lock, Pause } from "lucide-react"
 
 import { DEMO_URL, LINKS } from "@/lib/site"
-import { num, type Lang } from "@/lib/i18n"
+import type { Lang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { LlmopsMark, Picks, PillLink, useHold, useInView, useReducedMotion } from "@/components/home/shared"
 
@@ -13,20 +13,19 @@ import { LlmopsMark, Picks, PillLink, useHold, useInView, useReducedMotion } fro
  * open model before and after it was taught the team's own examples. The
  * general answer blurs away and the taught one is written in its place, with
  * the facts that came from the team lit; under it, the old answer stays
- * faint with only its wrong detail struck. The example section below shows
- * where those facts came from.
+ * faint with only its wrong detail struck. It is an illustration, labelled so.
  *
  * Sample content, neutral and made up (no company names). [brackets] mark the
  * detail that matters: struck in the general answer, lit in the taught one.
  */
 
-type Q = { pick: string; q: string; n: number; gen: string; yours: string }
+type Q = { pick: string; q: string; gen: string; yours: string }
 
 const COPY: Record<
   Lang,
   {
     eyebrow: string
-    title: [string, string]
+    title: string
     lede: string
     mobileLede: string
     talk: string
@@ -37,6 +36,7 @@ const COPY: Record<
     picks: string
     paused: string
     demo: string
+    illustration: string
     general: [string, string]
     yours: [string, string]
     teach: string
@@ -46,40 +46,38 @@ const COPY: Record<
 > = {
   en: {
     eyebrow: "Private AI models for your organisation",
-    title: ["Same question.", "Your answer."],
-    lede: "Teach an open AI model with your own examples, so it answers the way your team does. Text, vision and speech, on your own server.",
-    mobileLede: "Teach an AI model your team’s answers, on your own server.",
+    title: "Fine-tune and run open AI models on your own server.",
+    lede: "Train open models such as Qwen, Llama and Gemma on your own examples, compare them with the original, and serve them through an OpenAI-compatible API. Text, vision and speech.",
+    mobileLede: "Train open models on your own examples, compare them with the original, and serve them through an OpenAI-compatible API.",
     talk: "Talk to us",
     tryDemo: "Try the demo",
     demoNote: "Live demo with sample data. No sign-up; the password is filled in for you.",
-    spec: ["Your GPU", "Any open model", "OpenAI-compatible", "CPU and edge ready"],
+    spec: ["Your GPU", "Open models (Qwen, Llama, Gemma…)", "OpenAI-compatible", "CPU and edge export"],
     note: ["Self-hosted", "Your data stays on your server"],
     picks: "Pick a question",
     paused: "Paused",
     demo: "One question, answered before and after teaching",
+    illustration: "Illustration",
     general: ["General model", "Qwen3-4B, as downloaded"],
-    yours: ["Your model", "Same model + {n} of your examples"],
+    yours: ["Your model", "Same model + your examples"],
     teach: "Teach it your examples",
     before: "Before",
     qs: [
       {
         pick: "Returns",
         q: "Can I still return it after three weeks?",
-        n: 2140,
         gen: "Probably not. Most stores take returns within [7 to 14 days]. Check the seller’s policy to be sure.",
         yours: "Yes. You have [30 days from delivery] for unused items. Open the order, then tap [Return item].",
       },
       {
         pick: "IT access",
         q: "How do I get VPN access?",
-        n: 1310,
         gen: "Most companies use a VPN app. [Ask your IT department] which one to install and how to sign in.",
         yours: "Request it in the [IT portal, under Access → VPN]. Your manager approves it, usually [within a day].",
       },
       {
         pick: "Your terms",
         q: "What does “Tier B” mean on an order?",
-        n: 860,
         gen: "Tier B usually means [a mid-level pricing plan]. The exact meaning depends on the company.",
         yours: "[A bulk order over 50 units]. It needs a [sales review] before it ships from the main warehouse.",
       },
@@ -87,40 +85,38 @@ const COPY: Record<
   },
   id: {
     eyebrow: "Model AI privat untuk organisasi Anda",
-    title: ["Pertanyaan sama.", "Jawaban Anda."],
-    lede: "Ajari model AI open source dengan contoh dari tim Anda, agar menjawab seperti mereka. Teks, vision, dan suara, di server Anda sendiri.",
-    mobileLede: "Ajari model AI jawaban tim Anda, di server Anda sendiri.",
+    title: "Fine-tune dan jalankan model AI open source di server Anda sendiri.",
+    lede: "Latih model open source seperti Qwen, Llama, dan Gemma dengan contoh Anda sendiri, bandingkan dengan model aslinya, lalu sajikan lewat API yang kompatibel dengan OpenAI. Teks, vision, dan suara.",
+    mobileLede: "Latih model open source dengan contoh Anda sendiri, bandingkan dengan model aslinya, lalu sajikan lewat API yang kompatibel dengan OpenAI.",
     talk: "Hubungi kami",
     tryDemo: "Coba demo",
     demoNote: "Demo langsung dengan data contoh. Tanpa daftar; password sudah terisi untuk Anda.",
-    spec: ["GPU Anda", "Model open source apa pun", "Kompatibel OpenAI", "Siap CPU dan edge"],
+    spec: ["GPU Anda", "Model open source (Qwen, Llama, Gemma…)", "Kompatibel OpenAI", "Ekspor untuk CPU dan edge"],
     note: ["Self-hosted", "Data tetap di server Anda"],
     picks: "Pilih pertanyaan",
     paused: "Dijeda",
     demo: "Satu pertanyaan, dijawab sebelum dan sesudah diajari",
+    illustration: "Ilustrasi",
     general: ["Model umum", "Qwen3-4B, apa adanya"],
-    yours: ["Model Anda", "Model yang sama + {n} contoh Anda"],
+    yours: ["Model Anda", "Model yang sama + contoh Anda"],
     teach: "Ajari dengan contoh Anda",
     before: "Sebelumnya",
     qs: [
       {
         pick: "Retur",
         q: "Masih bisa retur setelah tiga minggu?",
-        n: 2140,
         gen: "Sepertinya tidak. Kebanyakan toko menerima retur dalam [7 sampai 14 hari]. Cek kebijakan penjualnya dulu.",
         yours: "Bisa. Batasnya [30 hari sejak barang diterima], untuk barang yang belum dipakai. Buka pesanan, lalu ketuk [Retur barang].",
       },
       {
         pick: "Akses IT",
         q: "Bagaimana cara dapat akses VPN?",
-        n: 1310,
         gen: "Kebanyakan kantor memakai aplikasi VPN. [Tanyakan ke tim IT] aplikasi mana yang dipasang dan cara masuknya.",
         yours: "Ajukan lewat [portal IT, menu Akses → VPN]. Atasan Anda yang menyetujui, biasanya [dalam satu hari].",
       },
       {
         pick: "Istilah Anda",
         q: "Apa arti “Tier B” di pesanan?",
-        n: 860,
         gen: "Tier B biasanya berarti [paket harga tingkat menengah]. Artinya tergantung perusahaannya.",
         yours: "[Pesanan grosir di atas 50 unit]. Pesanan ini perlu [dicek tim sales] sebelum dikirim dari gudang utama.",
       },
@@ -271,30 +267,6 @@ export function Hero({ lang }: { lang: Lang }) {
     () => (hold?.bar ? bars.current[cur] : null)
   )
 
-  // The example count counts to the new dataset's size.
-  const countRef = useRef<HTMLSpanElement>(null)
-  const countFrom = useRef(qs[0].n)
-  useEffect(() => {
-    const el = countRef.current
-    const to = qs[cur].n
-    const from = countFrom.current
-    countFrom.current = to
-    if (!el) return
-    if (reduced || from === to) {
-      el.textContent = num(lang, to)
-      return
-    }
-    const t0 = performance.now()
-    let raf = 0
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / 600)
-      el.textContent = num(lang, Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))))
-      if (k < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [cur, lang, reduced, qs])
-
   const pick = (i: number) => {
     manual.current = false
     setInteracted(true)
@@ -308,8 +280,6 @@ export function Hero({ lang }: { lang: Lang }) {
     setTaught((v) => !v)
   }
 
-  const [yoursPre, yoursPost] = t.yours[1].split("{n}")
-
   return (
     <section
       aria-labelledby="hero-title"
@@ -317,10 +287,8 @@ export function Hero({ lang }: { lang: Lang }) {
     >
       <div>
         <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-        <h1 id="hero-title" className="mt-3.5 text-[2.625rem] leading-[1.02] font-semibold tracking-[-0.05em] lg:text-[3.25rem] xl:text-[3.5rem]">
-          {t.title[0]}
-          <br />
-          {t.title[1]}
+        <h1 id="hero-title" className="mt-3.5 text-[2.125rem] leading-[1.08] font-semibold tracking-[-0.045em] text-balance lg:text-[2.5rem] xl:text-[2.875rem]">
+          {t.title}
         </h1>
         <p className="mt-4 text-[16px] leading-normal text-pretty text-muted lg:mt-5 lg:text-[17px]">
           <span className="lg:hidden">{t.mobileLede}</span>
@@ -372,6 +340,7 @@ export function Hero({ lang }: { lang: Lang }) {
             <Pause className="size-3 fill-current" strokeWidth={0} />
             {t.paused}
           </span>
+          <span className="rounded-full bg-fg/5 px-2.5 py-1 text-[12px] font-medium text-muted">{t.illustration}</span>
         </div>
 
         <div className="flex flex-col gap-5 lg:gap-6 lg:rounded-panel lg:bg-card lg:p-7 xl:p-8">
@@ -407,17 +376,7 @@ export function Hero({ lang }: { lang: Lang }) {
                 <div key={String(k)} aria-hidden={k !== taught} className={cn("transition-opacity duration-200", k === taught ? "visible" : "invisible opacity-0")}>
                   <b className="block text-[15px] font-semibold whitespace-nowrap">{k ? t.yours[0] : t.general[0]}</b>
                   <small className="mt-0.5 block text-[13px] whitespace-nowrap text-muted">
-                    {k ? (
-                      <>
-                        {yoursPre}
-                        <span ref={countRef} className="inline-block min-w-[4.2ch] text-right tabular-nums">
-                          {num(lang, qs[0].n)}
-                        </span>
-                        {yoursPost}
-                      </>
-                    ) : (
-                      t.general[1]
-                    )}
+                    {k ? t.yours[1] : t.general[1]}
                   </small>
                 </div>
               ))}

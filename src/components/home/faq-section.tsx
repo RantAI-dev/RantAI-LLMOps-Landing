@@ -15,11 +15,11 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
   en: [
     {
       q: "What does LLMOps do?",
-      a: "It turns an open AI model into your own. You teach it with your examples, check it did not get worse at anything, and run it for your apps, all on your own server.",
+      a: "It turns an open AI model into your own. You teach it with your examples, compare it with the original on standard tests, and run it for your apps, all on your own server.",
     },
     {
       q: "What is fine-tuning?",
-      a: "Teaching an existing AI model with your own examples, such as customer questions with your team’s answers. Afterwards it answers new questions in your words, format and rules.",
+      a: "Teaching an existing AI model with your own examples, such as customer questions with your team’s answers. Afterwards it can answer new questions in your wording and format.",
     },
     {
       q: "Fine-tuning or RAG (giving the model your documents)?",
@@ -31,7 +31,7 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
     },
     {
       q: "What hardware do I need?",
-      a: "One GPU server. Ready-made images today are for the NVIDIA DGX Spark; on other (x86) servers they are built from source. We set it up with you.",
+      a: "One GPU server. Ready-made images today are for the NVIDIA DGX Spark; on other (x86) servers they are built from source.",
     },
     {
       q: "Which models can I train?",
@@ -55,17 +55,17 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
     },
     {
       q: "What does it cost?",
-      a: `It depends on your setup. Write to ${CONTACT_EMAIL} and we will plan it with you.`,
+      a: `It depends on your setup. Write to ${CONTACT_EMAIL}.`,
     },
   ],
   id: [
     {
       q: "LLMOps itu untuk apa?",
-      a: "Untuk menjadikan model AI open source sebagai model milik Anda. Anda mengajarinya dengan contoh sendiri, memastikan kemampuannya tidak turun, lalu menjalankannya untuk aplikasi Anda, semuanya di server sendiri.",
+      a: "Untuk menjadikan model AI open source sebagai model milik Anda. Anda mengajarinya dengan contoh sendiri, membandingkannya dengan model asli pada tes standar, lalu menjalankannya untuk aplikasi Anda, semuanya di server sendiri.",
     },
     {
       q: "Apa itu fine-tuning?",
-      a: "Mengajari model AI yang sudah ada dengan contoh dari Anda, misalnya pertanyaan pelanggan beserta jawaban tim Anda. Setelah itu, ia menjawab pertanyaan baru dengan kata, format, dan aturan Anda.",
+      a: "Mengajari model AI yang sudah ada dengan contoh dari Anda, misalnya pertanyaan pelanggan beserta jawaban tim Anda. Setelah itu, ia bisa menjawab pertanyaan baru dengan gaya bahasa dan format Anda.",
     },
     {
       q: "Fine-tuning atau RAG (memberi model dokumen Anda)?",
@@ -77,7 +77,7 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
     },
     {
       q: "Hardware apa yang dibutuhkan?",
-      a: "Satu server GPU. Image siap pakai saat ini untuk NVIDIA DGX Spark; untuk server lain (x86), image dibangun dari source. Kami bantu memasangnya.",
+      a: "Satu server GPU. Image siap pakai saat ini untuk NVIDIA DGX Spark; untuk server lain (x86), image dibangun dari source.",
     },
     {
       q: "Model apa saja yang bisa dilatih?",
@@ -101,7 +101,7 @@ export const FAQ: Record<Lang, { q: string; a: string }[]> = {
     },
     {
       q: "Berapa biayanya?",
-      a: `Tergantung kebutuhan Anda. Kirim email ke ${CONTACT_EMAIL}, kami bantu rencanakan.`,
+      a: `Tergantung kebutuhan Anda. Kirim email ke ${CONTACT_EMAIL}.`,
     },
   ],
 }

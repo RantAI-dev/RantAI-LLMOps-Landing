@@ -4,9 +4,9 @@ import type { ReactNode } from "react"
 import { fontVariables } from "../fonts"
 import "../globals.css"
 
-const title = "RantAI LLMOps: latih model AI Anda sendiri, di server sendiri"
+const title = "RantAI LLMOps: fine-tune dan jalankan model AI open source di server sendiri"
 const description =
-  "Ajari model AI open source dengan contoh dari tim Anda agar menjawab seperti tim Anda. Latih, periksa, dan jalankan di server GPU Anda sendiri."
+  "Fine-tune model AI open source seperti Qwen, Llama, dan Gemma dengan contoh Anda sendiri, bandingkan dengan model aslinya, lalu sajikan lewat API yang kompatibel dengan OpenAI di server Anda sendiri."
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://llmops.rantai.dev"),

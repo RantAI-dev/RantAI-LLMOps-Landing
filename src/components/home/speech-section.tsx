@@ -26,15 +26,15 @@ const CI = [-2.06, -0.44] as const
 const COPY = {
   en: {
     title: ["Speech,", "end to end."],
-    lede: "Upload recordings, fine-tune Whisper for your accent and vocabulary, measure word error rate with confidence intervals, and serve transcription and text-to-speech behind the same gateway.",
-    mobileLede: "Fine-tune Whisper for your accent and vocabulary, measure it, and serve it behind the same gateway.",
+    lede: "Upload recordings, fine-tune Whisper on them, measure word error rate with confidence intervals, and serve transcription and text-to-speech behind the same gateway.",
+    mobileLede: "Fine-tune Whisper on your recordings, measure it, and serve it behind the same gateway.",
     points: [
       "Upload audio datasets (WAV, MP3, FLAC), checked when you upload them.",
       "Fine-tune speech recognition and voices.",
       "Word and character error rates, with base vs fine-tune compare.",
       "Serve through /v1/audio/transcriptions and /v1/audio/speech.",
     ],
-    proof: "Measured, not promised",
+    proof: "One measured result",
     wer: "Word error rate",
     base: "Whisper small, as downloaded",
     tuned: "After fine-tuning",
@@ -52,15 +52,15 @@ const COPY = {
   },
   id: {
     title: ["Suara,", "dari awal sampai akhir."],
-    lede: "Unggah rekaman, fine-tune Whisper untuk aksen dan kosakata Anda, ukur word error rate beserta interval kepercayaannya, lalu layani transkripsi dan text-to-speech lewat gateway yang sama.",
-    mobileLede: "Fine-tune Whisper untuk aksen dan kosakata Anda, ukur hasilnya, lalu layani lewat gateway yang sama.",
+    lede: "Unggah rekaman, fine-tune Whisper dengan rekaman tersebut, ukur word error rate beserta interval kepercayaannya, lalu layani transkripsi dan text-to-speech lewat gateway yang sama.",
+    mobileLede: "Fine-tune Whisper dengan rekaman Anda, ukur hasilnya, lalu layani lewat gateway yang sama.",
     points: [
       "Unggah dataset audio (WAV, MP3, FLAC), diperiksa saat diunggah.",
       "Fine-tune speech recognition dan suara.",
       "Word dan character error rate, dengan perbandingan base vs fine-tune.",
       "Layani lewat /v1/audio/transcriptions dan /v1/audio/speech.",
     ],
-    proof: "Terukur, bukan janji",
+    proof: "Satu hasil terukur",
     wer: "Word error rate",
     base: "Whisper small, apa adanya",
     tuned: "Setelah fine-tune",

@@ -135,10 +135,11 @@ const COPY = {
     lede: "Pick a skill and bring examples of it. Training adds a small add‑on to an open model, just for that skill.",
     mobileLede: "Pick a skill, bring examples of it.",
     group: "What to teach",
+    illustration: "Illustration with sample data, not real results.",
     skills: [
       { name: "Answer your way", short: "Answer", tech: "SFT" },
       { name: "Reason step by step", short: "Reason", tech: "GRPO · reinforcement" },
-      { name: "Speak in your voice", short: "Speak", tech: "TTS" },
+      { name: "Train a voice", short: "Voice", tech: "TTS" },
       { name: "Sort each request", short: "Sort", tech: "Decision" },
       { name: "Read images and documents", short: "Read", tech: "Vision" },
     ] as Skill[],
@@ -148,10 +149,11 @@ const COPY = {
     lede: "Pilih keahliannya, lalu siapkan contohnya. Pelatihan menambahkan add‑on kecil ke model open source, khusus untuk keahlian itu.",
     mobileLede: "Pilih keahlian, lalu siapkan contohnya.",
     group: "Yang diajarkan",
+    illustration: "Ilustrasi dengan data contoh, bukan hasil nyata.",
     skills: [
       { name: "Menjawab gaya Anda", short: "Jawab", tech: "SFT" },
       { name: "Bernalar bertahap", short: "Nalar", tech: "GRPO · reinforcement" },
-      { name: "Bicara dengan suara Anda", short: "Suara", tech: "TTS" },
+      { name: "Melatih suara", short: "Suara", tech: "TTS" },
       { name: "Memilah permintaan", short: "Pilah", tech: "Decision" },
       { name: "Membaca gambar & dokumen", short: "Baca", tech: "Vision" },
     ] as Skill[],
@@ -1083,6 +1085,7 @@ export function MethodsSection({ lang }: { lang: Lang }) {
           <div ref={fly} aria-hidden="true" className="pointer-events-none absolute inset-0" />
         </div>
       </div>
+      <p className="mt-3 text-[12.5px] text-muted">{t.illustration}</p>
     </section>
   )
 }

@@ -35,8 +35,8 @@ const COPY: Record<
     ownShort: "With LLMOps",
     moments: [
       { step: "Your data", cloud: "Sent to the provider’s servers", own: "Stays on your server" },
-      { step: "Cost", cloud: "A bill for every message", own: "A fixed cost, busy months too" },
-      { step: "Control", cloud: "The provider can change or retire it", own: "Yours to keep, answers and all" },
+      { step: "Cost", cloud: "A bill for every message", own: "No per-message bill; you run it on your own hardware" },
+      { step: "Control", cloud: "The provider can change or retire it", own: "Stays the same version until you change it" },
     ],
   },
   id: {
@@ -50,8 +50,8 @@ const COPY: Record<
     ownShort: "Dengan LLMOps",
     moments: [
       { step: "Data Anda", cloud: "Dikirim ke server penyedia", own: "Tetap di server Anda" },
-      { step: "Biaya", cloud: "Tagihan untuk setiap pesan", own: "Biaya tetap, bulan sibuk pun sama" },
-      { step: "Kendali", cloud: "Bisa diubah atau dihentikan penyedia", own: "Milik Anda, jawaban tetap sama" },
+      { step: "Biaya", cloud: "Tagihan untuk setiap pesan", own: "Tanpa tagihan per pesan; berjalan di hardware Anda sendiri" },
+      { step: "Kendali", cloud: "Bisa diubah atau dihentikan penyedia", own: "Versinya tetap sama sampai Anda sendiri yang mengubahnya" },
     ],
   },
 }

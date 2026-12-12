@@ -9,9 +9,9 @@ import "../globals.css"
  * (English at `/`, Indonesian at `/id`).
  */
 
-const title = "RantAI LLMOps: train your own AI model, on your own server"
+const title = "RantAI LLMOps: fine-tune and run open AI models on your own server"
 const description =
-  "Teach an open AI model with your own examples so it answers like your team. Train it, check it and run it for your apps on your own GPU server."
+  "Fine-tune open AI models such as Qwen, Llama and Gemma on your own examples, compare them with the original, and serve them through an OpenAI-compatible API on your own server."
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://llmops.rantai.dev"),

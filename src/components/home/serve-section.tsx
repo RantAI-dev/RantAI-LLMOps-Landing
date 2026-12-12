@@ -29,9 +29,10 @@ const START: Adapter[] = [
 
 const COPY = {
   en: {
-    title: ["One model.", "Many specialists."],
-    lede: "One GPU serves several of your trained models at once, with no restart. Your apps pick one by name.",
-    mobileLede: "One GPU serves several. Your apps pick one by name.",
+    title: "Serve your models through one API.",
+    lede: "Fine-tuned LoRA adapters can share one base model on a GPU with vLLM and be loaded or unloaded without a restart. Your apps pick one by model name.",
+    mobileLede: "LoRA adapters share one base model on a GPU and load or unload without a restart. Your apps pick one by model name.",
+    example: "Example",
     panel: "Your trained models · switch on or off live",
     base: "Shared base model",
     use: {
@@ -49,7 +50,7 @@ const COPY = {
     keys: {
       title: "Per-client API keys",
       text: "Give every app or team its own key. Revoke one without touching the rest.",
-      points: ["Choose which models each key can call.", "One gateway, OpenAI-compatible, for chat and audio."],
+      points: ["Choose which models the gateway exposes.", "One gateway, OpenAI-compatible, for chat and audio."],
       alt: "The Deploy API access tab: the gateway address for clients, the list of exposed models, and two named API keys, production and staging.",
       window: "Deploy · API access",
       open: "Open the screenshot at full size",
@@ -64,9 +65,10 @@ const COPY = {
     } as Record<string, string>,
   },
   id: {
-    title: ["Satu model.", "Banyak spesialis."],
-    lede: "Satu GPU melayani beberapa model terlatih Anda sekaligus, tanpa restart. Aplikasi memilihnya lewat nama.",
-    mobileLede: "Satu GPU, banyak model. Aplikasi memilih lewat nama.",
+    title: "Sajikan model Anda lewat satu API.",
+    lede: "Adapter LoRA hasil fine-tune bisa berbagi satu model dasar di GPU dengan vLLM, dan dimuat atau dilepas tanpa restart. Aplikasi Anda memilih satu lewat nama model.",
+    mobileLede: "Adapter LoRA berbagi satu model dasar di GPU dan bisa dimuat atau dilepas tanpa restart. Aplikasi memilih lewat nama model.",
+    example: "Contoh",
     panel: "Model terlatih Anda · nyalakan atau matikan langsung",
     base: "Model dasar bersama",
     use: {
@@ -84,7 +86,7 @@ const COPY = {
     keys: {
       title: "API key per klien",
       text: "Beri setiap aplikasi atau tim key-nya sendiri. Cabut satu tanpa mengganggu yang lain.",
-      points: ["Tentukan model mana yang boleh dipanggil tiap key.", "Satu gateway kompatibel OpenAI, untuk chat dan audio."],
+      points: ["Tentukan model mana yang dibuka oleh gateway.", "Satu gateway kompatibel OpenAI, untuk chat dan audio."],
       alt: "Tab API access di Deploy: alamat gateway untuk klien, daftar model yang dibuka, dan dua API key bernama, production dan staging.",
       window: "Deploy · API access",
       open: "Buka tangkapan layar dalam ukuran penuh",
@@ -119,19 +121,16 @@ export function ServeSection({ lang }: { lang: Lang }) {
     <section aria-labelledby="serve-title" id="serve" className="mx-auto max-w-[1280px] px-5 pt-24 lg:px-8 lg:pt-32">
       <SectionHead
         id="serve-title"
-        title={
-          <>
-            {t.title[0]}
-            <br />
-            {t.title[1]}
-          </>
-        }
+        title={t.title}
         lede={t.lede}
         mobileLede={t.mobileLede}
       />
       <div className="mt-10 grid gap-3 lg:grid-cols-[420px_minmax(0,1fr)]">
         <div className="rounded-panel bg-card p-4 sm:p-6">
-          <p className="text-[13px] font-medium text-muted">{t.panel}</p>
+          <p className="flex items-center justify-between gap-3 text-[13px] font-medium text-muted">
+            {t.panel}
+            <span className="shrink-0 rounded-full bg-fg/5 px-2.5 py-1 text-[12px]">{t.example}</span>
+          </p>
           <div className="mt-3.5 flex items-center justify-between rounded-card bg-navy px-4 py-3.5 text-white">
             <span>
               <span className="block font-medium">{t.base}</span>
@@ -208,6 +207,7 @@ export function ServeSection({ lang }: { lang: Lang }) {
                 })}
               </div>
             )}
+            <span className="rounded-full bg-white/[0.07] px-2.5 py-1 font-sans text-[12px] text-[#c9c4dd] sm:ml-auto">{t.example}</span>
           </div>
           <pre className="m-0 break-words whitespace-pre-wrap">
             {mode === "chat" ? (

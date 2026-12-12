@@ -596,20 +596,6 @@
   }
 }
 
-/* A link being drawn from a source row to its fact (example-section.tsx). */
-@keyframes ll-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.ll-draw {
-  stroke-dasharray: 1;
-  animation: ll-draw 600ms var(--ease-out-soft) both;
-}
-
 /* A paper receipt with a torn bottom edge (why-scenes.tsx). */
 .ll-receipt {
   -webkit-mask:
